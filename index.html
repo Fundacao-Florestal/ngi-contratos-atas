@@ -57,6 +57,7 @@ nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
 .panel[hidden]{display:none}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;box-shadow:0 1px 3px rgba(30,60,40,.06);display:flex;flex-direction:column}
+[hidden]{display:none!important}
 .tile.clk{cursor:pointer;transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease}
 .tile.clk:hover,.tile.clk:focus-visible{transform:translateY(-2px);box-shadow:0 6px 16px rgba(30,60,40,.12);border-color:var(--bar)}
 .tile .ver{order:4;margin-top:auto;padding-top:8px;font-style:normal;font-size:12.5px;font-weight:600;color:var(--accent);opacity:.75}
@@ -345,7 +346,7 @@ async function carregar(){
         var q=D.carregadoEm.toLocaleDateString("pt-BR")+" às "+D.carregadoEm.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
         $("fonte").textContent="Fonte: cópia das bases Contratos e Atas do Notion, exportada em "+q+" · NGI, Fundação Florestal";
         status("Cópia de "+q+" · "+D.contratos.length+" contratos · "+D.atas.length+" atas");
-        $("reload").hidden=true;
+        $("reload").hidden=true;$("exportar").hidden=true;
         renderAll();$("reload").disabled=false;return;
       }catch(e2){
         status("Sem conexão com o Notion e sem arquivo de dados publicado. Abra o painel pelo Claude, com o Notion conectado.",true);$("reload").disabled=false;return}
