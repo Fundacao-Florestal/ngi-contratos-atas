@@ -1,19 +1,20 @@
-# Contratos e atas NGI
+# Painel de contratos e atas de registro de preços
 
-Painel de acompanhamento de contratos e atas de registro de preços da Fundação Florestal, mantido pelo Núcleo de Governança Institucional (NGI).
+Painel do Núcleo de Governança Institucional (NGI) da Fundação Florestal para acompanhar vencimentos de contratos e atas: vigentes, vencidos por ano, vencimentos do mês e dos próximos 3 meses, pendências de cadastro e prazos de prorrogação.
 
-## O que faz
+## Dados publicados
 
-- Duas visões: **Contratos** e **Atas de registro de preços**, cada uma com as abas Visão geral, lista, vencidos por ano, vencimentos dos próximos meses, pendências do NGI e atualização via planilha.
-- Lê os dados das bases do Notion (Contratos e Atas) e atualiza o Notion a partir de uma planilha Excel.
-- Ordenação por coluna e filtros por busca, área ou unidade, tipo (despesa ou receita), situação e prorrogação.
+`index.html` e `dados.json` trazem os contratos e atas cadastrados no Notion do NGI (número, empresa, objeto, valores, gestor, fiscal, processo SEI, situação e datas). O repositório é público.
 
-## Como funciona
+## Como usar
 
-O arquivo `index.html` é uma página única. Ela foi feita para rodar como artefato do Claude, que fornece a conexão com o Notion (`claude.use("mcp")`). Aberta fora do Claude, a página carrega, mas não consegue ler nem gravar no Notion. Este repositório guarda o código-fonte e o histórico de mudanças.
+Abra `index.html` (ou a página publicada no GitHub Pages). A página é autônoma: os dados vão embutidos nela, sem depender do Notion.
 
-A página declara o acesso ao conector Notion com as ferramentas `notion-query-data-sources` e `notion-update-page`.
+Dentro do Claude, o painel lê o Notion ao vivo e o botão "Exportar dados" gera um novo `dados.json`.
 
-## Dados
+## Como atualizar
 
-Nenhum dado de contrato está neste repositório. Os dados ficam no Notion.
+1. Abra o painel no Claude e clique em "Exportar dados".
+2. Envie o `dados.json` ao Claude, ou rode: `python3 tools/build.py dados.json .`
+
+O script `tools/build.py` embute o `dados.json` no modelo `tools/index.template.html` e gera o `index.html`.
