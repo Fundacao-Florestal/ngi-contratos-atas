@@ -54,6 +54,26 @@ nav.tabs button:hover{border-color:var(--bar);color:var(--accent)}
 nav.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 nav.tabs[hidden]{display:none}
 nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+
+/* layout do controle de processos */
+body{background:linear-gradient(160deg,#eef7f0 0%,#f6faf6 45%,#e6f2e9 100%) fixed}
+.wrap{background:transparent}
+nav.tabs{position:sticky;top:8px;z-index:20;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 4px 14px rgba(30,60,40,.10);overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}
+nav.tabs button{background:transparent;border-color:transparent}
+nav.tabs button:hover{background:#f0f6f1;border-color:transparent}
+nav.tabs button[aria-selected="true"]{background:linear-gradient(135deg,#1f5c3a,#2f8a58);border-color:transparent;color:#fff;box-shadow:0 2px 8px rgba(31,92,58,.28)}
+nav.tabs button[hidden]{display:none}
+.tile{border-top:4px solid var(--bar);transition:transform .12s ease,box-shadow .12s ease}
+.tile:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(30,60,40,.12)}
+.tile.crit{border-top-color:var(--crit)}.tile.high,.tile.warn{border-top-color:#e0a02a}.tile.info{border-top-color:var(--info)}.tile.acc,.tile.ok{border-top-color:var(--ok)}
+.tw{border-radius:14px;box-shadow:0 1px 3px rgba(30,60,40,.06)}
+tbody tr:nth-child(even) td{background:#f8fbf8}
+tbody tr:hover td{background:var(--hover)}
+.wpp-row{display:flex;flex-wrap:wrap;gap:6px}
+.btn-w{display:inline-block;background:#1f8a4c;color:#fff!important;text-decoration:none;border-radius:8px;padding:4px 10px;font-size:12.5px;font-weight:600}
+.btn-w:hover{background:#17703d}
+.nowpp{color:var(--muted);font-size:12.5px}
+[hidden]{display:none!important}
 .panel[hidden]{display:none}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;box-shadow:0 1px 3px rgba(30,60,40,.06);display:flex;flex-direction:column}
@@ -128,7 +148,9 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--g
   <button role="tab" data-tab="lista" aria-selected="false">Contratos</button>
   <button role="tab" data-tab="venc" aria-selected="false">Vencidos por ano</button>
   <button role="tab" data-tab="prox" aria-selected="false">Vencem nos próximos meses</button>
+  <button role="tab" data-tab="cinco" aria-selected="false">Vencem em até 5 dias</button>
   <button role="tab" data-tab="pend" aria-selected="false">Pendências NGI</button>
+  <button role="tab" data-tab="wpp" aria-selected="false" id="tabWpp" hidden>Cobrar por WhatsApp</button>
   <button role="tab" data-tab="plan" aria-selected="false">Atualizar via planilha</button>
 </nav>
 <nav class="tabs" role="tablist" id="tabs-a" hidden>
@@ -136,6 +158,7 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--g
   <button role="tab" data-tab="lista" aria-selected="false">Atas</button>
   <button role="tab" data-tab="venc" aria-selected="false">Vencidas por ano</button>
   <button role="tab" data-tab="prox" aria-selected="false">Vencem nos próximos meses</button>
+  <button role="tab" data-tab="cinco" aria-selected="false">Vencem em até 5 dias</button>
   <button role="tab" data-tab="pend" aria-selected="false">Pendências NGI</button>
   <button role="tab" data-tab="plan" aria-selected="false">Atualizar via planilha</button>
 </nav>
@@ -176,6 +199,17 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--g
   <p class="note">Contratos vigentes que terminam no mês atual e nos 3 meses seguintes. Clique no título da coluna para ordenar.</p>
   <div id="cpBox"></div>
 </section>
+<section class="panel pend" id="c-cinco" hidden>
+  <div class="filters"><input type="search" id="ccQ" placeholder="Buscar contrato, empresa, objeto, SEI…" aria-label="Buscar"><select id="ccArea" aria-label="Área"></select></div>
+  <p class="note" id="ccNote"></p>
+  <div class="tw"><table id="ccTable"></table></div>
+</section>
+<section class="panel pend" id="c-wpp" hidden>
+  <p class="note">Somente neste painel privado, dentro do Claude: nunca vai para a página pública. Carregue o arquivo contatos.csv (colunas: sigla, nome, funcao, wpp). O botão abre o WhatsApp com a mensagem pronta; nada é enviado sem o seu clique.</p>
+  <div class="filters"><input type="file" id="wppFile" accept=".csv,text/csv" aria-label="Carregar contatos.csv"><span class="note" id="wppInfo">Nenhum contato carregado.</span></div>
+  <div class="note" id="wppCount"></div>
+  <div class="tw"><table id="wppTable"></table></div>
+</section>
 <section class="panel pend" id="c-pend" hidden>
   <p class="note">Itens que o NGI precisa cobrar da área responsável ou do Setor de Contratos para manter a base confiável.</p>
   <div id="pendC"></div>
@@ -214,6 +248,11 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--g
   <div class="filters"><input type="search" id="apQ" placeholder="Buscar ata, objeto, SEI…" aria-label="Buscar"><select id="apUni" aria-label="Unidade"></select></div>
   <p class="note">Atas que terminam a vigência no mês atual e nos 3 meses seguintes. Clique no título da coluna para ordenar.</p>
   <div id="apBox"></div>
+</section>
+<section class="panel pend" id="a-cinco" hidden>
+  <div class="filters"><input type="search" id="acQ" placeholder="Buscar ata, objeto, SEI, unidade…" aria-label="Buscar"><select id="acUni" aria-label="Unidade"></select></div>
+  <p class="note" id="acNote"></p>
+  <div class="tw"><table id="acTable"></table></div>
 </section>
 <section class="panel pend" id="a-pend" hidden>
   <p class="note">Atas que o NGI precisa acompanhar ou corrigir no cadastro.</p>
@@ -363,7 +402,7 @@ async function carregar(){
     $("fonte").textContent="Fonte: bases Contratos e Atas do Notion · lidas em "+D.carregadoEm.toLocaleDateString("pt-BR")+" às "+D.carregadoEm.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+" · NGI, Fundação Florestal";
     status("Atualizado às "+D.carregadoEm.toLocaleTimeString("pt-BR")+" · "+D.contratos.length+" contratos · "+D.atas.length+" atas");
     if(!D.contratos.length)log("Nenhum contrato foi lido. Resposta fora do formato esperado ou base vazia.");
-    $("exportar").hidden=false;
+    $("exportar").hidden=false;$("tabWpp").hidden=false;
     renderAll();
   }catch(e){
     log(errMsg(e));
@@ -387,6 +426,81 @@ $("exportar").addEventListener("click",async function(){
     await dl.save({filename:"dados.json",data:txt});
     status("Arquivo dados.json salvo. Envie-o ao Claude para publicar no GitHub.");
   }catch(e){status("Não foi possível salvar o arquivo ("+errMsg(e)+").",true)}
+});
+/* ---- vencem em até 5 dias ---- */
+var sortCinC={k:"dias",dir:1},sortCinA={k:"dias",dir:1};
+function cincoRender(ent){
+  var C=ent==="c",L0=C?D.contratos:D.atas,q=$(C?"ccQ":"acQ").value.trim().toLowerCase(),ar=$(C?"ccArea":"acUni").value;
+  var base=L0.filter(function(x){return x.ativo&&x.dias!=null&&x.dias>=0&&x.dias<=5});
+  var L=base.filter(function(x){return(!ar||(C?x.area===ar:x.unidade.indexOf(ar)>=0))&&(!q||(C?txtC(x):txtA(x)).indexOf(q)>=0)});
+  var hoje=L.filter(function(x){return x.dias===0}).length;
+  $(C?"ccNote":"acNote").textContent=L.length+" de "+base.length+" "+(C?"contratos":"atas")+" · vencem hoje: "+hoje+" · vencem em 1 a 5 dias: "+(L.length-hoje)+". Clique no título da coluna para ordenar.";
+  var t=$(C?"ccTable":"acTable"),st=C?sortCinC:sortCinA;t.textContent="";
+  head(t,C?COLS_C:COLS_A,st,function(){cincoRender(ent)});
+  var tb=el("tbody");L.sort(cmp(st)).forEach(function(x){tb.appendChild(C?rowC(x):rowA(x))});t.appendChild(tb);
+  if(!L.length)t.appendChild(el("caption","empty","Nenhum item vence hoje ou nos próximos 5 dias."));
+}
+function renderCinco(){cincoRender("c");cincoRender("a")}
+["ccQ","ccArea"].forEach(function(i){$(i).addEventListener("input",function(){cincoRender("c")})});
+["acQ","acUni"].forEach(function(i){$(i).addEventListener("input",function(){cincoRender("a")})});
+
+/* ---- cobrança por WhatsApp (só no painel privado) ---- */
+var CONTATOS=[];
+function normNome(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
+function csvParse(txt){
+  var rows=[],r=[],f="",q=false,i,ch;txt=txt.replace(/^﻿/,"");
+  var l1=txt.split("\n")[0],sep=(l1.match(/;/g)||[]).length>(l1.match(/,/g)||[]).length?";":",";
+  for(i=0;i<txt.length;i++){ch=txt[i];
+    if(q){if(ch==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"')q=true;else if(ch===sep){r.push(f);f=""}else if(ch==="\n"){r.push(f);rows.push(r);r=[];f=""}else if(ch!=="\r")f+=ch}
+  if(f!==""||r.length){r.push(f);rows.push(r)}
+  return rows;
+}
+function lerContatos(txt){
+  var rows=csvParse(txt);if(!rows.length)return[];
+  var h=rows[0].map(normNome),iN=h.indexOf("nome"),iW=h.indexOf("wpp"),iF=h.indexOf("funcao"),iS=h.indexOf("sigla");
+  if(iN<0||iW<0)return[];
+  return rows.slice(1).map(function(r){return{sigla:iS>=0?r[iS]:"",nome:(r[iN]||"").trim(),funcao:iF>=0?(r[iF]||"").trim():"",wpp:(r[iW]||"").replace(/\D/g,"")}}).filter(function(c){return c.nome});
+}
+function achaContato(nome){
+  var n=normNome(nome);if(!n)return null;
+  return CONTATOS.filter(function(c){var m=normNome(c.nome);return m&&(m===n||m.indexOf(n)>=0||n.indexOf(m)>=0)})[0]||null;
+}
+function msgWpp(c,ct){
+  var p=String(ct.nome).trim().split(/\s+/)[0];
+  var sit=c.dias<0?"está vencido há "+(-c.dias)+" dias":c.dias===0?"vence hoje":"vence em "+c.dias+" dias";
+  return"Olá, "+p+"!\nContrato nº "+(c.contrato||"(sem número)")+(c.sei?" (processo SEI nº "+String(c.sei).trim()+")":"")+"\nEmpresa: "+(c.empresa||"—")+"\nÁrea: "+(c.area||"—")+"\nObjeto: "+(c.objeto||"—")+"\nSituação: o prazo "+sit+" (término em "+fmtD(c.termino)+").\nPoderia nos informar a providência (prorrogação, nova contratação ou encerramento) o quanto antes? Obrigada!\nNúcleo de Governança Institucional (NGI) | Fundação Florestal";
+}
+function linkWpp(c,ct){var n=ct.wpp;if(n.length<=11)n="55"+n;return"https://wa.me/"+n+"?text="+encodeURIComponent(msgWpp(c,ct))}
+var sortW={k:"dias",dir:1};
+function renderWpp(){
+  var t=$("wppTable");if(!t)return;t.textContent="";
+  var L=D.contratos.filter(function(c){return c.ativo&&c.dias!=null&&c.dias<=5}).sort(cmp(sortW));
+  $("wppCount").textContent=L.length+" contratos vencidos ou que vencem em até 5 dias.";
+  var cols=[{k:"contrato",l:"Contrato"},{k:"empresa",l:"Empresa e objeto"},{k:"area",l:"Área"},{k:"termino",l:"Término"},{k:"dias",l:"Prazo"},{k:"gestor",l:"Contato (gestor do contrato)"}];
+  head(t,cols,sortW,renderWpp);
+  var tb=el("tbody");
+  L.forEach(function(c){
+    var r=el("tr"),a=el("td");linkCell(a,c.url,c.contrato||"(sem número)");r.appendChild(a);
+    var b=el("td");b.appendChild(el("div",null,c.empresa||"—"));b.appendChild(el("div","sm",c.objeto));r.appendChild(b);
+    r.appendChild(el("td",null,c.area||"—"));r.appendChild(el("td",null,fmtD(c.termino)));
+    var f=el("td");f.appendChild(pill(c.faixa,c.dias));r.appendChild(f);
+    var g=el("td"),w=el("div","wpp-row");
+    if(!c.gestor.length)w.appendChild(el("span","nowpp","sem gestor cadastrado"));
+    c.gestor.forEach(function(nome){
+      var ct=achaContato(nome);
+      if(ct&&ct.wpp){var a2=el("a","btn-w","WhatsApp · "+nome);a2.href=linkWpp(c,ct);a2.target="_blank";a2.rel="noopener";w.appendChild(a2)}
+      else w.appendChild(el("span","nowpp",nome+(CONTATOS.length?" (sem WhatsApp)":"")));
+    });
+    g.appendChild(w);r.appendChild(g);tb.appendChild(r);
+  });
+  t.appendChild(tb);
+  if(!L.length)t.appendChild(el("caption","empty","Nenhum contrato vencido ou a vencer em até 5 dias."));
+}
+$("wppFile").addEventListener("change",function(e){
+  var f=e.target.files&&e.target.files[0];if(!f)return;
+  var rd=new FileReader();rd.onload=function(){CONTATOS=lerContatos(String(rd.result||""));$("wppInfo").textContent=CONTATOS.length?CONTATOS.length+" contatos carregados (ficam só nesta tela).":"Não encontrei as colunas nome e wpp no arquivo.";renderWpp()};
+  rd.readAsText(f,"utf-8");
 });
 /* ---- derivados ---- */
 function prorrog(c){
@@ -653,7 +767,8 @@ function fillFiltros(){
   var areas=uniq(D.contratos.map(function(c){return c.area})),unis=uniq([].concat.apply([],D.atas.map(function(a){return a.unidade})));
   fillSel("cSit",uniq([].concat.apply([],D.contratos.map(function(c){return c.situacao}))),"Todas as situações");
   ["cArea","cvArea","cpArea"].forEach(function(i){fillSel(i,areas,"Todas as áreas")});
-  ["aUni","avUni","apUni"].forEach(function(i){fillSel(i,unis,"Todas as unidades")});
+  ["aUni","avUni","apUni","acUni"].forEach(function(i){fillSel(i,unis,"Todas as unidades")});
+  fillSel("ccArea",areas,"Todas as áreas");
   fillSel("cvAno",anosDe(D.contratos.filter(function(c){return c.dias!=null&&c.dias<0}),"termino"),"Todos os anos");
   fillSel("avAno",anosDe(D.atas.filter(function(a){return a.dias!=null&&a.dias<0}),"fim"),"Todos os anos");
 }
@@ -678,7 +793,7 @@ function renderProxA(){
   proxMeses($("apBox"),D.atas.filter(function(a){return a.dias!=null&&a.dias>=-31&&(!un||a.unidade.indexOf(un)>=0)&&(!q||txtA(a).indexOf(q)>=0)}),"fim",COLS_A,rowA,sortPA,renderProxA);
 }
 function renderProx(){renderProxC();renderProxA()}
-function renderAll(){enrichC();enrichA();$("nC").textContent=D.contratos.length||"·";$("nA").textContent=D.atas.length||"·";fillFiltros();geralC();geralA();renderContratos();renderAtas();renderVencC();renderVencA();renderProx();pendC();pendA()}
+function renderAll(){enrichC();enrichA();$("nC").textContent=D.contratos.length||"·";$("nA").textContent=D.atas.length||"·";fillFiltros();geralC();geralA();renderContratos();renderAtas();renderVencC();renderVencA();renderProx();renderCinco();renderWpp();pendC();pendA()}
 
 /* ---- planilha -> Notion ---- */
 function F(h,k,t,al){return{h:h,k:k,t:t,al:al||[]}}
