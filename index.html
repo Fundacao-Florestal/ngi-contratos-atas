@@ -74,6 +74,31 @@ tbody tr:hover td{background:var(--hover)}
 .btn-w:hover{background:#17703d}
 .nowpp{color:var(--muted);font-size:12.5px}
 [hidden]{display:none!important}
+
+/* acabamento igual ao controle de processos */
+body{background:#f3f8f4}
+.wrap{padding:20px 22px}
+nav.tabs{flex-wrap:wrap;overflow:visible;border-radius:22px;padding:14px 16px;gap:6px 8px;background:#fff;box-shadow:0 2px 12px rgba(30,60,40,.07);-webkit-backdrop-filter:none;backdrop-filter:none}
+nav.tabs button{font-size:15.5px;padding:11px 22px;border-radius:14px;color:#4b574f}
+nav.tabs button[aria-selected="true"]{background:linear-gradient(135deg,#2f7a50,#4c9a6c);box-shadow:0 4px 12px rgba(47,122,80,.35)}
+.resumo{font-size:17px;line-height:1.5;margin:6px 0 20px;color:var(--ink)}
+.resumo b{font-weight:700}
+.tiles{gap:18px}
+.tile{position:relative;overflow:hidden;border:1px solid #e6eee8;border-top:1px solid #e6eee8;border-radius:22px;padding:26px 28px 20px;box-shadow:0 2px 10px rgba(30,60,40,.06);min-height:170px}
+.tile::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:linear-gradient(90deg,var(--bar),rgba(63,145,99,.45))}
+.tile.crit::before{background:linear-gradient(90deg,#c0392b,rgba(192,57,43,.45))}
+.tile.high::before,.tile.warn::before{background:linear-gradient(90deg,#d9962a,rgba(217,150,42,.45))}
+.tile.info::before{background:linear-gradient(90deg,var(--info),rgba(60,110,170,.45))}
+.tile.crit,.tile.high,.tile.warn,.tile.info,.tile.acc,.tile.ok{border-top:1px solid #e6eee8}
+.tile span{text-transform:uppercase;letter-spacing:.09em;font-size:12.5px;font-weight:600;color:#56625b}
+.tile b{font:700 46px/1.1 var(--font);letter-spacing:-.02em;margin:8px 0 6px;color:var(--ink)}
+.tile.crit b{color:#b83a2c}.tile.high b,.tile.warn b{color:#b36b00}.tile.acc b,.tile.ok b{color:var(--ink)}
+.tile em{font-size:15px;line-height:1.4;color:#56625b}
+.tile .ver{font-size:13px}
+h2.sec{font:700 27px/1.25 var(--font);color:#17492e;margin:34px 0 6px;letter-spacing:-.01em}
+.tw{border-radius:22px;border:1px solid #e6eee8;box-shadow:0 2px 10px rgba(30,60,40,.06)}
+th{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.filters input,.filters select{border-radius:12px;padding:9px 12px}
 .panel[hidden]{display:none}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;box-shadow:0 1px 3px rgba(30,60,40,.06);display:flex;flex-direction:column}
@@ -165,6 +190,7 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--g
 
 <section class="panel" id="c-geral">
   <div class="filters"><select id="gTipo" aria-label="Despesa ou receita"><option value="">Despesa e receita</option><option value="DESPESA">Somente despesa</option><option value="RECEITA">Somente receita</option></select></div>
+  <p class="resumo" id="resumoC"></p>
   <div class="tiles" id="tilesC"></div>
   <h2 class="sec">Vencimentos nos próximos 12 meses</h2>
   <div class="card"><div class="months" id="monthsC"></div><div class="note">Contratos vigentes, por mês de término.</div></div>
@@ -217,6 +243,7 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--g
 <section class="panel" id="c-plan" hidden></section>
 
 <section class="panel" id="a-geral" hidden>
+  <p class="resumo" id="resumoA"></p>
   <div class="tiles" id="tilesA"></div>
   <h2 class="sec">Vencimentos nos próximos 12 meses</h2>
   <div class="card"><div class="months" id="monthsA"></div><div class="note">Atas vigentes, por mês de vigência final.</div></div>
@@ -554,6 +581,9 @@ function geralC(){
   var gt=$("gTipo").value;
   var C=D.contratos.filter(function(c){return c.ativo&&(!gt||c.tipo===gt)});
   var venc=cnt(C,"venc");
+  var rs=$("resumoC");if(rs){rs.textContent="";var nb=function(n){var b=el("b",null,String(n));return b};
+    var c5=C.filter(function(c){return c.dias!=null&&c.dias>=0&&c.dias<=5}).length;
+    rs.appendChild(document.createTextNode("Hoje há "));rs.appendChild(nb(venc));rs.appendChild(document.createTextNode(" contratos vigentes com prazo vencido e "));rs.appendChild(nb(c5));rs.appendChild(document.createTextNode(" vencem hoje ou em até 5 dias. Outros "));rs.appendChild(nb(cnt(C,"crit")));rs.appendChild(document.createTextNode(" vencem em até 30 dias."))}
   var t=$("tilesC");t.textContent="";
   t.appendChild(tile("acc",C.length,"Contratos vigentes",null,function(){irLista("c",{})}));
   t.appendChild(tile("crit",venc,"Vigentes com prazo vencido","meta: zerar",function(){irLista("c",{faixa:"venc"})}));
@@ -570,6 +600,8 @@ function geralC(){
 }
 function geralA(){
   var A=D.atas.filter(function(a){return a.ativo});
+  var ra=$("resumoA");if(ra){ra.textContent="";var vA=A.filter(function(a){return a.dias!=null&&a.dias<0}).length,a5=A.filter(function(a){return a.dias!=null&&a.dias>=0&&a.dias<=5}).length;
+    ra.appendChild(document.createTextNode("Hoje há "));ra.appendChild(el("b",null,String(vA)));ra.appendChild(document.createTextNode(" atas vigentes com prazo vencido e "));ra.appendChild(el("b",null,String(a5)));ra.appendChild(document.createTextNode(" vencem hoje ou em até 5 dias. Outras "));ra.appendChild(el("b",null,String(cnt(A,"crit"))));ra.appendChild(document.createTextNode(" vencem em até 30 dias."))}
   var t=$("tilesA");t.textContent="";
   t.appendChild(tile("acc",A.length,"Atas vigentes",null,function(){irLista("a",{})}));
   t.appendChild(tile("crit",cnt(A,"crit"),"Vencem em até 30 dias","meta: decidir renovação",function(){irLista("a",{faixa:"crit"})}));
@@ -793,7 +825,15 @@ function renderProxA(){
   proxMeses($("apBox"),D.atas.filter(function(a){return a.dias!=null&&a.dias>=-31&&(!un||a.unidade.indexOf(un)>=0)&&(!q||txtA(a).indexOf(q)>=0)}),"fim",COLS_A,rowA,sortPA,renderProxA);
 }
 function renderProx(){renderProxC();renderProxA()}
-function renderAll(){enrichC();enrichA();$("nC").textContent=D.contratos.length||"·";$("nA").textContent=D.atas.length||"·";fillFiltros();geralC();geralA();renderContratos();renderAtas();renderVencC();renderVencA();renderProx();renderCinco();renderWpp();pendC();pendA()}
+function tabCounts(){
+  var q={c:{cinco:0,venc:0},a:{cinco:0,venc:0}};
+  D.contratos.forEach(function(c){if(c.ativo&&c.dias!=null){if(c.dias>=0&&c.dias<=5)q.c.cinco++;if(c.dias<0)q.c.venc++}});
+  D.atas.forEach(function(a){if(a.ativo&&a.dias!=null){if(a.dias>=0&&a.dias<=5)q.a.cinco++;if(a.dias<0)q.a.venc++}});
+  ["c","a"].forEach(function(e){document.querySelectorAll("#tabs-"+e+" button").forEach(function(b){
+    var k=b.dataset.tab;if(!b.dataset.base)b.dataset.base=b.textContent;
+    b.textContent=(k==="cinco"||k==="venc")?b.dataset.base+" ("+q[e][k]+")":b.dataset.base})})
+}
+function renderAll(){enrichC();enrichA();tabCounts();$("nC").textContent=D.contratos.length||"·";$("nA").textContent=D.atas.length||"·";fillFiltros();geralC();geralA();renderContratos();renderAtas();renderVencC();renderVencA();renderProx();renderCinco();renderWpp();pendC();pendA()}
 
 /* ---- planilha -> Notion ---- */
 function F(h,k,t,al){return{h:h,k:k,t:t,al:al||[]}}
