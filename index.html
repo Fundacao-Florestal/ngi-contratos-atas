@@ -114,6 +114,7 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--g
     <div class="hero-r">
       <span id="status" class="status" role="status">Aguardando conexão com o Notion…</span>
       <button class="btn-hero" id="reload" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Atualizar dados</button>
+      <button class="btn-hero" id="exportar" type="button" hidden title="Baixa um arquivo dados.json com o que foi lido do Notion">Exportar dados</button>
     </div>
   </div>
   <div class="ent" id="ent" role="tablist" aria-label="Base">
@@ -333,7 +334,21 @@ async function carregar(){
   $("reload").disabled=true;
   if(!mcp){
     try{mcp=await claude.use("mcp")}catch(e){mcp=null}
-    if(!mcp){status("Conexão com o Notion indisponível nesta visualização. Abra a página pela sua conta e autorize o Notion.",true);$("reload").disabled=false;return}
+    if(!mcp){
+      try{
+        var rs=await fetch("dados.json",{cache:"no-store"});
+        if(!rs.ok)throw new Error("HTTP "+rs.status);
+        var j=await rs.json();
+        D.contratos=(j.contratos||[]).map(normC);D.atas=(j.atas||[]).map(normA);
+        D.carregadoEm=new Date(j.carregadoEm);
+        var q=D.carregadoEm.toLocaleDateString("pt-BR")+" às "+D.carregadoEm.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+        $("fonte").textContent="Fonte: cópia das bases Contratos e Atas do Notion, exportada em "+q+" · NGI, Fundação Florestal";
+        status("Cópia de "+q+" · "+D.contratos.length+" contratos · "+D.atas.length+" atas");
+        $("reload").hidden=true;
+        renderAll();$("reload").disabled=false;return;
+      }catch(e2){
+        status("Sem conexão com o Notion e sem arquivo de dados publicado. Abra o painel pelo Claude, com o Notion conectado.",true);$("reload").disabled=false;return}
+    }
   }
   try{
     var c=(await viewRows(VIEW_C,propsC(),"contratos")).map(function(r){return ajusta(r,CAMPOS_C,{contrato:function(r){return r["Contrato"]},objeto:function(r){return String(r["Objeto"]||"").slice(0,140)}})});
@@ -346,6 +361,7 @@ async function carregar(){
     $("fonte").textContent="Fonte: bases Contratos e Atas do Notion · lidas em "+D.carregadoEm.toLocaleDateString("pt-BR")+" às "+D.carregadoEm.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+" · NGI, Fundação Florestal";
     status("Atualizado às "+D.carregadoEm.toLocaleTimeString("pt-BR")+" · "+D.contratos.length+" contratos · "+D.atas.length+" atas");
     if(!D.contratos.length)log("Nenhum contrato foi lido. Resposta fora do formato esperado ou base vazia.");
+    $("exportar").hidden=false;
     renderAll();
   }catch(e){
     log(errMsg(e));
@@ -360,6 +376,12 @@ async function carregar(){
   $("reload").disabled=false;
 }
 
+$("exportar").addEventListener("click",function(){
+  var strip=function(x){var o={};for(var k in x)if(k!=="ativo"&&k!=="dias"&&k!=="faixa")o[k]=x[k];return o};
+  var txt=JSON.stringify({carregadoEm:(D.carregadoEm||new Date()).toISOString(),contratos:D.contratos.map(strip),atas:D.atas.map(strip)});
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download="dados.json";
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+});
 /* ---- derivados ---- */
 function prorrog(c){
   var p=c.prorrogavel,t=c.termino;
