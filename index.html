@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contratos e atas NGI</title>
+<meta name="claude:search" content="Painel de acompanhamento de contratos e atas de registro de preços da Fundação Florestal pelo Núcleo de Governança Institucional. Lê os dados do Notion, mostra vencimentos por faixa de alerta, pendências de cadastro e permite atualizar o Notion a partir de uma planilha. Visual de painel de gestão em roxo e cinza.">
+<style>
+/* Plano: mesmo visual do painel Controle de processos: fundo verde claro, abas em pílula, cartões brancos, verde institucional, semáforo só para alertas. */
+:root{--bg:#f6faf6;--surface:#fff;--ink:#1f2a24;--muted:#5f6b64;--line:#e1eae3;--line2:#d5e0d8;--accent:#1f5c3a;--bar:#3f9163;--accent-soft:#e4f0e8;--th:#f0f6f1;--hover:#f7fbf8;--crit:#c0392b;--crit-bg:#fbe6e3;--high:#b36b00;--high-bg:#fbecd3;--warn:#8a6d00;--warn-bg:#faf1c8;--info:#3a7894;--info-bg:#e1eff5;--ok:#2a7a4b;--ok-bg:#e1f1e7;--gray-bg:#eaf0ec;--font:"Anthropic Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--disp:Georgia,"Times New Roman",serif;color-scheme:light}
+@font-face{font-family:"Anthropic Sans";src:url(https://fonts.frame.claudeusercontent.com/_runtime/AnthropicInterface-Variable-26-303-2.ef7fb763ae86e24d.woff2) format("woff2");font-weight:300 800;font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--font);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:24px 20px;background:var(--bg);border-radius:12px}
+.hero{background:linear-gradient(135deg,#17492e 0%,#1f5c3a 55%,#2f7a50 100%);color:#fff;border-radius:16px;padding:22px 24px 18px;margin-bottom:20px;box-shadow:0 6px 20px rgba(31,92,58,.18);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.12),rgba(255,255,255,0) 70%);pointer-events:none}
+.hero-top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:space-between;position:relative;z-index:1}
+.eyebrow{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;font-weight:600;color:rgba(255,255,255,.72);margin-bottom:6px}
+h1{font:600 30px/1.15 var(--font);letter-spacing:-.01em;margin:0}
+.hero h1{color:#fff}
+.hero-sub{color:rgba(255,255,255,.75);font-size:13px;margin-top:6px}
+.hero-r{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.status{display:inline-flex;align-items:center;gap:8px;max-width:460px;line-height:1.35;font-size:12.5px;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:5px 12px}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:#7be0a4;box-shadow:0 0 0 3px rgba(123,224,164,.25)}
+.status.err{background:rgba(192,57,43,.28);border-color:rgba(255,180,170,.5)}
+.status.err::before{background:#ff9b8f;box-shadow:0 0 0 3px rgba(255,155,143,.25)}
+.btn-hero{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--accent);border:0;border-radius:999px;padding:9px 16px;font-weight:600;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:transform .12s ease,box-shadow .12s ease}
+.btn-hero:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.22)}
+.btn-hero:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.btn-hero:disabled svg{animation:giro 1s linear infinite}
+@keyframes giro{to{transform:rotate(360deg)}}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600}
+.btn.sec{background:var(--surface);color:var(--accent);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.sub{color:var(--muted);font-size:13px;margin-top:2px}
+.ent{display:inline-flex;gap:4px;margin-top:20px;padding:4px;background:rgba(0,0,0,.22);border-radius:999px;position:relative;z-index:1;flex-wrap:wrap}
+.ent button{background:transparent;border:0;border-radius:999px;padding:8px 18px;cursor:pointer;color:rgba(255,255,255,.82);font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+.ent button:hover{color:#fff}
+.ent button[aria-selected="true"]{background:#fff;color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.ent .cnt{font-size:12px;font-weight:600;background:rgba(255,255,255,.2);border-radius:999px;padding:1px 8px}
+.ent button[aria-selected="true"] .cnt{background:var(--accent-soft);color:var(--accent)}
+.hero :focus-visible{outline-color:#fff}
+nav.tabs button{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;color:var(--muted);white-space:nowrap}
+nav.tabs button:hover{border-color:var(--bar);color:var(--accent)}
+nav.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+nav.tabs[hidden]{display:none}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+.panel[hidden]{display:none}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;box-shadow:0 1px 3px rgba(30,60,40,.06);display:flex;flex-direction:column}
+.tile.clk{cursor:pointer;transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease}
+.tile.clk:hover,.tile.clk:focus-visible{transform:translateY(-2px);box-shadow:0 6px 16px rgba(30,60,40,.12);border-color:var(--bar)}
+.tile .ver{order:4;margin-top:auto;padding-top:8px;font-style:normal;font-size:12.5px;font-weight:600;color:var(--accent);opacity:.75}
+.tile.clk:hover .ver{opacity:1}
+tbody tr.clk{cursor:pointer}
+.tile span{color:var(--muted);font-size:13px;order:1}
+.tile b{order:2;font:400 32px/1.1 var(--disp);margin:4px 0;font-variant-numeric:tabular-nums}
+.tile em{order:3;font-style:normal;font-size:13px;color:var(--muted)}
+.tile.crit b{color:var(--crit)}.tile.high b{color:var(--high)}.tile.warn b{color:var(--high)}.tile.info b{color:var(--info)}.tile.ok b,.tile.acc b{color:var(--ok)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0;box-shadow:0 1px 3px rgba(30,60,40,.06)}
+h2.sec{font:500 18px/1.3 var(--font);margin:24px 0 6px}
+.card h2{font:500 16px/1.3 var(--font);margin:0 0 10px}
+.note{color:var(--muted);font-size:13px}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-crit{background:var(--crit-bg);color:var(--crit)}.p-high{background:var(--high-bg);color:var(--high)}.p-warn{background:var(--warn-bg);color:var(--warn)}.p-info{background:var(--info-bg);color:var(--info)}.p-ok{background:var(--ok-bg);color:var(--ok)}.p-gray{background:var(--gray-bg);color:var(--muted)}
+.hbars{display:flex;flex-direction:column;gap:6px}
+.hb{display:grid;grid-template-columns:150px 1fr 40px;gap:8px;align-items:center;font-size:13px}
+.hb .t{background:var(--gray-bg);border-radius:4px;height:14px;overflow:hidden}
+.hb .t i{display:block;height:100%;background:var(--bar)}
+.hb .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.months{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:8px}
+.mcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;min-width:0}
+.mcol i{display:block;width:100%;background:var(--bar);border-radius:3px 3px 0 0;min-height:2px}
+.mcol.clk{cursor:pointer}.mcol.clk:hover i,.mcol.clk:focus-visible i{filter:brightness(1.2)}.mcol.clk:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}.chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:5px 6px 5px 12px;font-size:13px}.chip button{border:0;background:transparent;color:inherit;cursor:pointer;font-size:15px;line-height:1;padding:0 6px}
+.mcol small{color:var(--muted);margin-top:4px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.filters input,.filters select{background:var(--surface);border:1px solid var(--line2);border-radius:8px;padding:7px 10px;min-width:0}
+.filters input[type=search]{flex:1 1 220px}
+.tw{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:16px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{position:sticky;top:0;background:var(--th);font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap}
+tbody tr:hover td{background:var(--hover)}
+td.num,th.num{text-align:right}
+td .sm{color:var(--muted);font-size:12.5px}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:18px;background:var(--surface)}
+.cols{display:flex;flex-wrap:wrap;gap:8px 16px;margin:8px 0}
+.cols label{font-size:13px;display:flex;gap:6px;align-items:center}
+.diffnew{color:var(--ok);font-weight:600}.diffold{color:var(--muted);text-decoration:line-through}
+details{margin-top:16px}
+pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--gray-bg);padding:10px;border-radius:8px;max-height:260px;overflow:auto}
+.pend h3{margin:18px 0 6px;font-size:16px;font-weight:500}
+.pend ul{margin:0;padding-left:18px;font-size:13.5px}
+</style>
+<div class="wrap">
+<header class="hero">
+  <div class="hero-top">
+    <div class="hero-t">
+      <div class="eyebrow">Núcleo de Governança Institucional · Fundação Florestal</div>
+      <h1>Contratos e atas</h1>
+      <div class="hero-sub" id="fonte">Fonte: bases Contratos e Atas do Notion</div>
+    </div>
+    <div class="hero-r">
+      <span id="status" class="status" role="status">Aguardando conexão com o Notion…</span>
+      <button class="btn-hero" id="reload" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Atualizar dados</button>
+    </div>
+  </div>
+  <div class="ent" id="ent" role="tablist" aria-label="Base">
+    <button role="tab" data-ent="c" aria-selected="true">Contratos <span class="cnt" id="nC">·</span></button>
+    <button role="tab" data-ent="a" aria-selected="false">Atas de registro de preços <span class="cnt" id="nA">·</span></button>
+  </div>
+</header>
+<nav class="tabs" role="tablist" id="tabs-c">
+  <button role="tab" data-tab="geral" aria-selected="true">Visão geral</button>
+  <button role="tab" data-tab="lista" aria-selected="false">Contratos</button>
+  <button role="tab" data-tab="venc" aria-selected="false">Vencidos por ano</button>
+  <button role="tab" data-tab="prox" aria-selected="false">Vencem nos próximos meses</button>
+  <button role="tab" data-tab="pend" aria-selected="false">Pendências NGI</button>
+  <button role="tab" data-tab="plan" aria-selected="false">Atualizar via planilha</button>
+</nav>
+<nav class="tabs" role="tablist" id="tabs-a" hidden>
+  <button role="tab" data-tab="geral" aria-selected="true">Visão geral</button>
+  <button role="tab" data-tab="lista" aria-selected="false">Atas</button>
+  <button role="tab" data-tab="venc" aria-selected="false">Vencidas por ano</button>
+  <button role="tab" data-tab="prox" aria-selected="false">Vencem nos próximos meses</button>
+  <button role="tab" data-tab="pend" aria-selected="false">Pendências NGI</button>
+  <button role="tab" data-tab="plan" aria-selected="false">Atualizar via planilha</button>
+</nav>
+
+<section class="panel" id="c-geral">
+  <div class="filters"><select id="gTipo" aria-label="Despesa ou receita"><option value="">Despesa e receita</option><option value="DESPESA">Somente despesa</option><option value="RECEITA">Somente receita</option></select></div>
+  <div class="tiles" id="tilesC"></div>
+  <h2 class="sec">Vencimentos nos próximos 12 meses</h2>
+  <div class="card"><div class="months" id="monthsC"></div><div class="note">Contratos vigentes, por mês de término.</div></div>
+  <h2 class="sec">Quadro por área responsável</h2>
+  <div class="tw"><table id="quadroC"></table></div>
+  <h2 class="sec">Fila de ação do NGI</h2>
+  <p class="note">Contratos vigentes vencidos ou que vencem em até 30 dias. O NGI comunica a área e acompanha a providência.</p>
+  <div class="tw"><table id="filaC"></table></div>
+  <p class="note">Faixas: vencido, crítico até 30 dias, alto até 60, atenção até 90, informativo até 120. Só contratos vigentes entram nas faixas.</p>
+</section>
+<section class="panel" id="c-lista" hidden>
+  <div class="filters">
+    <input type="search" id="cQ" placeholder="Buscar contrato, empresa, objeto, SEI, gestor…" aria-label="Buscar contratos">
+    <select id="cAlert" aria-label="Faixa"><option value="">Todas as faixas</option><option value="venc">Vencido</option><option value="crit">Crítico (30 dias)</option><option value="high">Alto (60 dias)</option><option value="warn">Atenção (90 dias)</option><option value="info">Informativo (120 dias)</option><option value="ok">Sem alerta</option></select>
+    <select id="cAtivo" aria-label="Situação"><option value="ativos">Somente vigentes</option><option value="todos">Todos</option><option value="inativos">Encerrados e similares</option></select>
+    <span class="chip" id="cMes" hidden></span><select id="cSit" aria-label="Situação do contrato"></select><select id="cSem" aria-label="Cadastro"><option value="">Cadastro completo ou não</option><option value="gf">Sem gestor ou fiscal</option></select><select id="cArea" aria-label="Área"></select><select id="cPror" aria-label="Prorrogação"><option value="">Prorrogável ou não</option><option value="sim">Prorrogável</option><option value="nao">Não prorrogável</option><option value="sem">Sem informação</option></select><select id="cTipo" aria-label="Tipo"><option value="">Despesa e receita</option><option value="DESPESA">Despesa</option><option value="RECEITA">Receita</option></select>
+  </div>
+  <div class="tw"><table id="cTable"></table></div>
+  <div class="note" id="cCount"></div>
+</section>
+<section class="panel pend" id="c-venc" hidden>
+  <div class="filters">
+    <input type="search" id="cvQ" placeholder="Buscar contrato, empresa, objeto, SEI…" aria-label="Buscar vencidos">
+    <select id="cvAtivo" aria-label="Situação no cadastro"><option value="ativos">Ainda vigentes no cadastro (regularizar)</option><option value="todos">Todos com prazo vencido</option></select>
+    <select id="cvArea" aria-label="Área"></select><select id="cvPror" aria-label="Prorrogação"><option value="">Prorrogável ou não</option><option value="sim">Prorrogável</option><option value="nao">Não prorrogável</option><option value="sem">Sem informação</option></select><select id="cvAno" aria-label="Ano"></select><select id="cvTipo" aria-label="Tipo"><option value="">Despesa e receita</option><option value="DESPESA">Despesa</option><option value="RECEITA">Receita</option></select>
+  </div>
+  <p class="note" id="cvNote"></p>
+  <div id="cvBox"></div>
+</section>
+<section class="panel pend" id="c-prox" hidden>
+  <div class="filters"><input type="search" id="cpQ" placeholder="Buscar contrato, empresa, objeto, SEI…" aria-label="Buscar"><select id="cpArea" aria-label="Área"></select><select id="cpPror" aria-label="Prorrogação"><option value="">Prorrogável ou não</option><option value="sim">Prorrogável</option><option value="nao">Não prorrogável</option><option value="sem">Sem informação</option></select><select id="cpTipo" aria-label="Tipo"><option value="">Despesa e receita</option><option value="DESPESA">Despesa</option><option value="RECEITA">Receita</option></select></div>
+  <p class="note">Contratos vigentes que terminam no mês atual e nos 3 meses seguintes. Clique no título da coluna para ordenar.</p>
+  <div id="cpBox"></div>
+</section>
+<section class="panel pend" id="c-pend" hidden>
+  <p class="note">Itens que o NGI precisa cobrar da área responsável ou do Setor de Contratos para manter a base confiável.</p>
+  <div id="pendC"></div>
+</section>
+<section class="panel" id="c-plan" hidden></section>
+
+<section class="panel" id="a-geral" hidden>
+  <div class="tiles" id="tilesA"></div>
+  <h2 class="sec">Vencimentos nos próximos 12 meses</h2>
+  <div class="card"><div class="months" id="monthsA"></div><div class="note">Atas vigentes, por mês de vigência final.</div></div>
+  <h2 class="sec">Quadro por unidade gerenciadora</h2>
+  <div class="tw"><table id="quadroA"></table></div>
+  <h2 class="sec">Fila de ação do NGI</h2>
+  <p class="note">Atas vigentes que vencem em até 60 dias. O NGI cobra do responsável a decisão de renovar ou licitar.</p>
+  <div class="tw"><table id="filaA"></table></div>
+  <p class="note">O consumo (% consumido, valor gasto) vem de fórmulas do Notion e não pode ser lido aqui.</p>
+</section>
+<section class="panel" id="a-lista" hidden>
+  <div class="filters">
+    <input type="search" id="aQ" placeholder="Buscar ata, objeto, SEI…" aria-label="Buscar atas">
+    <select id="aAlert" aria-label="Faixa"><option value="">Todas as faixas</option><option value="venc">Vencida</option><option value="crit">Crítico (30 dias)</option><option value="high">Alto (60 dias)</option><option value="warn">Atenção (90 dias)</option><option value="info">Informativo (120 dias)</option><option value="ok">Sem alerta</option></select>
+    <span class="chip" id="aMes" hidden></span><select id="aUni" aria-label="Unidade"></select><select id="aSem" aria-label="Cadastro"><option value="">Todas</option><option value="sei">Vigentes sem SEI</option><option value="v90">Vencidas nos últimos 90 dias</option></select><select id="aAtivo" aria-label="Situação"><option value="ativos">Somente vigentes</option><option value="todos">Todas</option><option value="inativos">Vencidas</option></select>
+  </div>
+  <div class="tw"><table id="aTable"></table></div>
+  <div class="note" id="aCount"></div>
+</section>
+<section class="panel pend" id="a-venc" hidden>
+  <div class="filters">
+    <input type="search" id="avQ" placeholder="Buscar ata, objeto, SEI…" aria-label="Buscar vencidas">
+    <select id="avUni" aria-label="Unidade"></select><select id="avAno" aria-label="Ano"></select>
+  </div>
+  <p class="note" id="avNote"></p>
+  <div id="avBox"></div>
+</section>
+<section class="panel pend" id="a-prox" hidden>
+  <div class="filters"><input type="search" id="apQ" placeholder="Buscar ata, objeto, SEI…" aria-label="Buscar"><select id="apUni" aria-label="Unidade"></select></div>
+  <p class="note">Atas que terminam a vigência no mês atual e nos 3 meses seguintes. Clique no título da coluna para ordenar.</p>
+  <div id="apBox"></div>
+</section>
+<section class="panel pend" id="a-pend" hidden>
+  <p class="note">Atas que o NGI precisa acompanhar ou corrigir no cadastro.</p>
+  <div id="pendA"></div>
+</section>
+<section class="panel" id="a-plan" hidden></section>
+
+<details><summary class="note">Diagnóstico da conexão</summary><pre id="diag">Sem registros.</pre></details>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(function(){
+"use strict";
+var CONTRATOS="collection://2f130229-ba9a-8023-88d7-000b0e45e9b7";
+var ATAS="collection://2f630229-ba9a-80dd-ae24-000ba17afe57";
+var HOJE=new Date(); HOJE.setHours(0,0,0,0);
+var D={contratos:[],atas:[]}, mcp=null, srv="Notion";
+var $=function(i){return document.getElementById(i)};
+var logs=[];
+function log(m){logs.push(new Date().toLocaleTimeString("pt-BR")+" "+m);try{$("diag").textContent=logs.slice(-40).join("\n")}catch(e){}}
+function status(t,err){var s=$("status");s.textContent=t;s.className="status"+(err?" err":"")}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function fmtD(s){if(!s)return"—";var p=s.slice(0,10).split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:s}
+function fmtR(v){return v==null||v===""||isNaN(v)?"—":Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
+function arr(v){if(v==null||v==="")return[];if(Array.isArray(v))return v.map(String);try{var j=JSON.parse(v);if(Array.isArray(j))return j.map(String)}catch(e){}return[String(v)]}
+function days(iso){if(!iso)return null;var p=iso.slice(0,10).split("-");var d=new Date(+p[0],+p[1]-1,+p[2]);return Math.round((d-HOJE)/864e5)}
+function faixa(d){if(d==null)return"sem";if(d<0)return"venc";if(d<=30)return"crit";if(d<=60)return"high";if(d<=90)return"warn";if(d<=120)return"info";return"ok"}
+var FX={venc:["Vencido","p-gray"],crit:["Crítico","p-crit"],high:["Alto","p-high"],warn:["Atenção","p-warn"],info:["Informativo","p-info"],ok:["Sem alerta","p-ok"],sem:["Sem data","p-gray"]};
+function pill(f,d){var x=FX[f];var s=el("span","pill "+x[1],x[0]+(d!=null&&f!=="ok"&&f!=="sem"?" · "+(d<0?"há "+(-d)+" d":d+" d"):""));return s}
+var INATIVO=["ENCERRADO","RESCINDIDO","REVOGADO","NÃO ASSINADO","ENCERRADO/RESCINDIDO","RESCISÃO AMIGÁVEL"];
+function ativoC(c){var s=c.situacao;if(s.some(function(x){return INATIVO.indexOf(x)>=0}))return false;return true}
+
+/* ---- leitura de resposta do conector, tolerante ---- */
+function rowsOf(p){
+  if(p==null)return[];
+  if(typeof p==="string"){try{return rowsOf(JSON.parse(p))}catch(e){return[]}}
+  if(Array.isArray(p)){if(p.length&&p[0]&&p[0].type==="text"&&typeof p[0].text==="string")return rowsOf(p[0].text);return p}
+  if(typeof p==="object"){
+    var k=["rows","results","data","content"];
+    for(var i=0;i<k.length;i++){if(p[k[i]]!=null){var r=rowsOf(p[k[i]]);if(r.length||Array.isArray(p[k[i]]))return r}}
+    for(var key in p){if(Array.isArray(p[key]))return rowsOf(p[key])}
+  }
+  return[];
+}
+function errMsg(e){return (e&&(e.code||e.name)||"erro")+": "+(e&&e.message||String(e))}
+async function sql(source,query){
+  var res=await mcp.callTool(srv,"notion-query-data-sources",{data:{mode:"sql",data_source_urls:[source],query:query}});
+  return rowsOf(res&&res.payload);
+}
+
+var VIEW_C="view://43230229-ba9a-8094-8631-000c13818a2a";
+var VIEW_A="view://38130229-ba9a-8082-bb16-000ce181a9f0";
+function payObj(p){
+  if(p==null)return null;
+  if(typeof p==="string"){try{return payObj(JSON.parse(p))}catch(e){return null}}
+  if(Array.isArray(p)){if(p.length&&p[0]&&typeof p[0].text==="string")return payObj(p[0].text);return {results:p}}
+  if(typeof p==="object"){if(p.results||p.next_cursor!==undefined||p.has_more!==undefined)return p;if(p.content!=null)return payObj(p.content);if(p.data!=null)return payObj(p.data);return p}
+  return null;
+}
+async function viewRows(view,props,label){
+  var out=[],cursor=null,guard=0;
+  for(;;){
+    var d={mode:"view",view_url:view,page_size:100,filter_properties:props};
+    if(cursor)d.start_cursor=cursor;
+    status("Lendo "+label+"… "+out.length+" registros");
+    var res=await mcp.callTool(srv,"notion-query-data-sources",{data:d});
+    var o=payObj(res&&res.payload);
+    var r=o&&Array.isArray(o.results)?o.results:rowsOf(res&&res.payload);
+    out=out.concat(r);
+    cursor=o&&o.has_more&&o.next_cursor?o.next_cursor:null;
+    if(!cursor||!r.length||++guard>40)break;
+  }
+  return out;
+}
+function propsC(){var a=["Contrato","Empresa Contratada","Objeto"];CAMPOS_C.forEach(function(c){if(a.indexOf(c.h)<0)a.push(c.h)});return a}
+function propsA(){var a=["Número"];CAMPOS_A.forEach(function(c){if(a.indexOf(c.h)<0)a.push(c.h)});return a}
+function ajusta(r,campos,extra){
+  var o={url:r.url};for(var k in extra)o[k]=extra[k](r);
+  campos.forEach(function(c){o[c.k]=c.t==="date"?r["date:"+c.h+":start"]:r[c.h]});
+  return o;
+}
+/* ---- carga ---- */
+function selC(){
+  var cols=['url','"Contrato" AS contrato','"Empresa Contratada" AS empresa','substr("Objeto",1,140) AS objeto'];
+  CAMPOS_C.forEach(function(c){if(c.k==="empresa")return;cols.push((c.t==="date"?'"date:'+c.h+':start"':'"'+c.h+'"')+' AS '+c.k)});
+  return 'SELECT '+cols.join(', ')+' FROM "'+CONTRATOS+'" ORDER BY url';
+}
+function selA(){
+  var cols=['url','"Número" AS numero'];
+  CAMPOS_A.forEach(function(c){cols.push((c.t==="date"?'"date:'+c.h+':start"':'"'+c.h+'"')+' AS '+c.k)});
+  return 'SELECT '+cols.join(', ')+' FROM "'+ATAS+'" ORDER BY url';
+}
+async function pages(source,base,size){
+  var out=[],off=0;
+  for(;;){
+    status("Lendo Notion… "+out.length+" registros");
+    var r=await sql(source,base+" LIMIT "+size+" OFFSET "+off);
+    out=out.concat(r);
+    if(r.length<size)break;
+    off+=size;
+    if(off>5000)break;
+  }
+  return out;
+}
+function normC(r){
+  var o={url:r.url,contrato:String(r.contrato||"").trim(),objeto:r.objeto||""};
+  CAMPOS_C.forEach(function(c){var v=r[c.k];
+    o[c.k]=c.t==="multi"?arr(v):(c.t==="num"||c.t==="pct")?(v==null||v===""?null:Number(v)):(v==null?"":String(v))});
+  return o;
+}
+function normA(r){
+  var o={url:r.url,numero:String(r.numero||"").trim()};
+  CAMPOS_A.forEach(function(c){var v=r[c.k];
+    o[c.k]=c.t==="multi"?arr(v):(c.t==="num"||c.t==="pct")?(v==null||v===""?null:Number(v)):(v==null?"":String(v))});
+  return o;
+}
+async function carregar(){
+  $("reload").disabled=true;
+  if(!mcp){
+    try{mcp=await claude.use("mcp")}catch(e){mcp=null}
+    if(!mcp){status("Conexão com o Notion indisponível nesta visualização. Abra a página pela sua conta e autorize o Notion.",true);$("reload").disabled=false;return}
+  }
+  try{
+    var c=(await viewRows(VIEW_C,propsC(),"contratos")).map(function(r){return ajusta(r,CAMPOS_C,{contrato:function(r){return r["Contrato"]},objeto:function(r){return String(r["Objeto"]||"").slice(0,140)}})});
+    D.contratos=c.map(normC).filter(function(x){return x.contrato||x.empresa});
+    log("contratos: "+D.contratos.length);
+    var a=(await viewRows(VIEW_A,propsA(),"atas")).map(function(r){return ajusta(r,CAMPOS_A,{numero:function(r){return r["Número"]}})});
+    D.atas=a.map(normA).filter(function(x){return x.numero});
+    log("atas: "+D.atas.length);
+    D.carregadoEm=new Date();
+    $("fonte").textContent="Fonte: bases Contratos e Atas do Notion · lidas em "+D.carregadoEm.toLocaleDateString("pt-BR")+" às "+D.carregadoEm.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+" · NGI, Fundação Florestal";
+    status("Atualizado às "+D.carregadoEm.toLocaleTimeString("pt-BR")+" · "+D.contratos.length+" contratos · "+D.atas.length+" atas");
+    if(!D.contratos.length)log("Nenhum contrato foi lido. Resposta fora do formato esperado ou base vazia.");
+    renderAll();
+  }catch(e){
+    log(errMsg(e));
+    var code=e&&e.code;
+    var msg=code==="needs_reauth"?"Reconecte o Notion nas configurações de conectores do Claude.":
+            code==="approval_required"?"Aprove o acesso ao Notion quando o Claude pedir.":
+            code==="server_not_connected"?"O conector Notion não está conectado na sua conta.":
+            /usage_limit/.test(errMsg(e))?"O Notion atingiu o limite de consultas do espaço de trabalho (compartilhado por todos). Tente de novo em alguns minutos.":
+            "Não foi possível ler o Notion ("+errMsg(e)+").";
+    status(msg,true);
+  }
+  $("reload").disabled=false;
+}
+
+/* ---- derivados ---- */
+function prorrog(c){
+  var p=c.prorrogavel,t=c.termino;
+  if(!p)return["gray","Sem informação","sem"];
+  if(t&&p.slice(0,10)<=t.slice(0,10))return["high","Não prorrogável","nao"];
+  return["ok","Prorrogável até "+fmtD(p),"sim"];
+}
+function sitCell(c){
+  var td=el("td"),L=c.situacao.length?c.situacao:["Sem situação"];
+  L.forEach(function(x){td.appendChild(el("span","pill "+(c.ativo?"p-ok":"p-gray"),x));td.appendChild(document.createTextNode(" "))});
+  if(c.status_atual)td.appendChild(el("div","sm",c.status_atual.length>110?c.status_atual.slice(0,110)+"…":c.status_atual));
+  return td;
+}
+function prorCell(c){var x=prorrog(c),td=el("td");td.appendChild(el("span","pill p-"+x[0],x[1]));return td}
+function enrichC(){D.contratos.forEach(function(c){c.ativo=ativoC(c);c.dias=days(c.termino);c.faixa=c.ativo?faixa(c.dias):(c.dias==null?"sem":"venc")})}
+function enrichA(){D.atas.forEach(function(a){a.dias=days(a.fim);a.ativo=a.dias!=null&&a.dias>=0;a.faixa=faixa(a.dias)})}
+
+/* ---- visão geral ---- */
+function tile(cls,n,l,meta,go){var t=el("div","tile "+cls);t.appendChild(el("span",null,l));t.appendChild(el("b",null,n));if(meta)t.appendChild(el("em",null,meta));
+  if(go){t.classList.add("clk");t.tabIndex=0;t.setAttribute("role","button");t.title="Clique para ver a lista";t.appendChild(el("i","ver","Ver lista →"));t.addEventListener("click",go);t.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}})}
+  return t}
+function cnt(list,f){return list.filter(function(x){return x.faixa===f}).length}
+function monthsChart(box,datas,ent){
+  box.textContent="";
+  var base=new Date(HOJE.getFullYear(),HOJE.getMonth(),1),meses=[],max=1;
+  for(var i=0;i<12;i++){var d=new Date(base.getFullYear(),base.getMonth()+i,1);meses.push({k:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),l:d.toLocaleDateString("pt-BR",{month:"short"}).replace(".",""),n:0})}
+  datas.forEach(function(x){if(!x)return;var k=x.slice(0,7);meses.forEach(function(m){if(m.k===k)m.n++})});
+  meses.forEach(function(m){if(m.n>max)max=m.n});
+  meses.forEach(function(m){var col=el("div","mcol");col.appendChild(el("span",null,String(m.n)));var b=el("i");b.style.height=Math.max(2,Math.round(m.n/max*100))+"px";b.title=m.n+" vencimentos. Clique para ver a lista.";col.appendChild(b);col.appendChild(el("small",null,m.l));
+    if(ent&&m.n){col.classList.add("clk");col.tabIndex=0;col.setAttribute("role","button");col.setAttribute("aria-label",m.l+": "+m.n+" vencimentos, abrir lista");var go=function(){irMes(ent,m.k)};col.addEventListener("click",go);col.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}})}
+    box.appendChild(col)});
+}
+function quadro(t,heads,rows,redCols,onRow){
+  t.textContent="";
+  var th=el("thead"),tr=el("tr");heads.forEach(function(x,i){tr.appendChild(el("th",i?"num":"",x))});th.appendChild(tr);t.appendChild(th);
+  var tb=el("tbody");
+  rows.slice(0,40).forEach(function(x){var r=el("tr");if(onRow){r.classList.add("clk");r.title="Clique para ver a lista";r.addEventListener("click",function(){onRow(x[0])})}x.forEach(function(v,i){var td=el("td",i?"num":"",String(v));if(v&&redCols&&redCols[i])td.style.color=redCols[i];r.appendChild(td)});tb.appendChild(r)});
+  t.appendChild(tb);
+  if(!rows.length)t.appendChild(el("caption","empty","Sem dados."));
+}
+function fila(t,items,cols,f,fk,dk){
+  t.textContent="";
+  var th=el("thead"),tr=el("tr");cols.forEach(function(x){tr.appendChild(el("th",null,x))});th.appendChild(tr);t.appendChild(th);
+  var tb=el("tbody");
+  items.forEach(function(x){var r=el("tr");f(x).forEach(function(v){r.appendChild(el("td",null,v))});var td=el("td");td.appendChild(pill(x[fk],x[dk]));r.appendChild(td);tb.appendChild(r)});
+  t.appendChild(tb);
+  if(!items.length)t.appendChild(el("caption","empty","Nada a mostrar."));
+}
+function geralC(){
+  var gt=$("gTipo").value;
+  var C=D.contratos.filter(function(c){return c.ativo&&(!gt||c.tipo===gt)});
+  var venc=cnt(C,"venc");
+  var t=$("tilesC");t.textContent="";
+  t.appendChild(tile("acc",C.length,"Contratos vigentes",null,function(){irLista("c",{})}));
+  t.appendChild(tile("crit",venc,"Vigentes com prazo vencido","meta: zerar",function(){irLista("c",{faixa:"venc"})}));
+  t.appendChild(tile("crit",cnt(C,"crit"),"Vencem em até 30 dias","meta: nenhum sem providência",function(){irLista("c",{faixa:"crit"})}));
+  t.appendChild(tile("high",cnt(C,"high"),"Vencem em 31 a 60 dias",null,function(){irLista("c",{faixa:"high"})}));
+  t.appendChild(tile("warn",cnt(C,"warn"),"Vencem em 61 a 90 dias",null,function(){irLista("c",{faixa:"warn"})}));
+  t.appendChild(tile("warn",C.filter(function(c){return !c.gestor.length||!c.fiscal.length}).length,"Sem gestor ou fiscal","meta: zerar",function(){irLista("c",{sem:"gf"})}));
+  monthsChart($("monthsC"),C.map(function(c){return c.termino}),"c");
+  var ar={};
+  C.forEach(function(c){var k=c.area||"Sem área informada";var o=ar[k]=ar[k]||[k,0,0,0,0,0,0];o[1]++;if(c.faixa==="venc")o[2]++;if(c.faixa==="crit")o[3]++;if(c.faixa==="high")o[4]++;if(c.faixa==="warn")o[5]++;if(!c.gestor.length||!c.fiscal.length)o[6]++});
+  var lst=Object.keys(ar).map(function(k){return ar[k]}).sort(function(x,y){return(y[2]+y[3])-(x[2]+x[3])||y[1]-x[1]});
+  quadro($("quadroC"),["Área responsável","Vigentes","Vencidos","Até 30 dias","31 a 60","61 a 90","Sem gestor ou fiscal"],lst,{2:"var(--crit)",3:"var(--high)"},function(k){var o=[].slice.call($("cArea").options).some(function(x){return x.value===k});if(o)irLista("c",{area:k})});
+  fila($("filaC"),C.filter(function(c){return c.dias!=null&&c.dias<=30}).sort(function(a,b){return a.dias-b.dias}).slice(0,40),["Contrato","Empresa","Área","Término","Situação do prazo"],function(c){return[c.contrato,c.empresa||"—",c.area||"—",fmtD(c.termino)]},"faixa","dias");
+}
+function geralA(){
+  var A=D.atas.filter(function(a){return a.ativo});
+  var t=$("tilesA");t.textContent="";
+  t.appendChild(tile("acc",A.length,"Atas vigentes",null,function(){irLista("a",{})}));
+  t.appendChild(tile("crit",cnt(A,"crit"),"Vencem em até 30 dias","meta: decidir renovação",function(){irLista("a",{faixa:"crit"})}));
+  t.appendChild(tile("high",cnt(A,"high"),"Vencem em 31 a 60 dias",null,function(){irLista("a",{faixa:"high"})}));
+  t.appendChild(tile("warn",cnt(A,"warn"),"Vencem em 61 a 90 dias",null,function(){irLista("a",{faixa:"warn"})}));
+  t.appendChild(tile("info",D.atas.filter(function(a){return a.dias!=null&&a.dias<0&&a.dias>=-90}).length,"Vencidas nos últimos 90 dias","confirmar baixa ou nova ata",function(){irLista("a",{ativo:"todos",sem:"v90"})}));
+  t.appendChild(tile("warn",A.filter(function(a){return !a.sei}).length,"Vigentes sem SEI","meta: zerar",function(){irLista("a",{sem:"sei"})}));
+  monthsChart($("monthsA"),A.map(function(a){return a.fim}),"a");
+  var un={};
+  A.forEach(function(a){var k=a.unidade.join("; ")||"Sem unidade informada";var o=un[k]=un[k]||[k,0,0,0,0,0];o[1]++;if(a.faixa==="crit")o[2]++;if(a.faixa==="high")o[3]++;if(a.faixa==="warn")o[4]++;if(!a.sei)o[5]++});
+  var lst=Object.keys(un).map(function(k){return un[k]}).sort(function(x,y){return(y[2]+y[3])-(x[2]+x[3])||y[1]-x[1]});
+  quadro($("quadroA"),["Unidade gerenciadora","Vigentes","Até 30 dias","31 a 60","61 a 90","Sem SEI"],lst,{2:"var(--crit)",3:"var(--high)"},function(k){var o=[].slice.call($("aUni").options).some(function(x){return x.value===k});if(o)irLista("a",{area:k})});
+  fila($("filaA"),A.filter(function(a){return a.dias<=60}).sort(function(a,b){return a.dias-b.dias}).slice(0,40),["Ata","Objeto","Unidade","Vigência final","Situação do prazo"],function(a){return[a.numero,a.objeto.join("; ")||"—",a.unidade.join("; ")||"—",fmtD(a.fim)]},"faixa","dias");
+}
+
+/* ---- tabelas ---- */
+var sortC={k:"dias",dir:1},sortA={k:"dias",dir:1};
+function head(table,cols,st,rerender){
+  var thead=el("thead"),tr=el("tr");
+  cols.forEach(function(c){var th=el("th",c.num?"num":"",c.l+(st.k===c.k?(st.dir>0?" ▲":" ▼"):""));th.tabIndex=0;th.setAttribute("role","button");
+    var go=function(){if(st.k===c.k)st.dir=-st.dir;else{st.k=c.k;st.dir=1}rerender()};
+    th.addEventListener("click",go);th.addEventListener("keydown",function(e){if(e.key==="Enter")go()});tr.appendChild(th)});
+  thead.appendChild(tr);table.appendChild(thead);
+}
+function cmp(st){return function(a,b){var x=a[st.k],y=b[st.k];if(Array.isArray(x))x=x.join();if(Array.isArray(y))y=y.join();var nx=x==null||x==="",ny=y==null||y==="";if(nx&&ny)return 0;if(nx)return 1;if(ny)return-1;return(x<y?-1:x>y?1:0)*st.dir}}
+function linkCell(td,url,txt){if(url&&/^https:\/\//.test(url)){var a=el("a",null,txt);a.href=url;a.target="_blank";a.rel="noopener";td.appendChild(a)}else td.textContent=txt}
+var LIM=300;
+function renderContratos(){
+  chipMes("c");
+  var q=$("cQ").value.trim().toLowerCase(),fa=$("cAlert").value,at=$("cAtivo").value,tp=$("cTipo").value;
+  var L=D.contratos.filter(function(c){
+    if(at==="ativos"&&!c.ativo)return false;if(at==="inativos"&&c.ativo)return false;
+    if(fa&&c.faixa!==fa)return false;if(tp&&c.tipo!==tp)return false;if(MESF.c&&(c.termino||"").slice(0,7)!==MESF.c)return false;if($("cArea").value&&c.area!==$("cArea").value)return false;if($("cPror").value&&prorrog(c)[2]!==$("cPror").value)return false;if($("cSit").value&&c.situacao.indexOf($("cSit").value)<0)return false;if($("cSem").value==="gf"&&c.gestor.length&&c.fiscal.length)return false;
+    if(q){var h=(c.contrato+" "+c.empresa+" "+c.objeto+" "+c.sei+" "+c.area+" "+c.gestor.join(" ")+" "+c.fiscal.join(" ")).toLowerCase();if(h.indexOf(q)<0)return false}
+    return true}).sort(cmp(sortC));
+  var t=$("cTable");t.textContent="";
+  head(t,[{k:"contrato",l:"Contrato"},{k:"empresa",l:"Empresa e objeto"},{k:"area",l:"Área"},{k:"termino",l:"Término"},{k:"dias",l:"Alerta"},{k:"situacao",l:"Situação do contrato"},{k:"prorrogavel",l:"Prorrogação"},{k:"valor",l:"Valor atual",num:1},{k:"gestor",l:"Gestor e fiscal"}],sortC,renderContratos);
+  var tb=el("tbody");
+  L.slice(0,LIM).forEach(function(c){
+    var tr=el("tr");
+    var a=el("td");linkCell(a,c.url,c.contrato||"(sem número)");a.appendChild(el("div","sm",c.sei||"sem SEI"));tr.appendChild(a);
+    var b=el("td");b.appendChild(el("div",null,c.empresa||"—"));b.appendChild(el("div","sm",c.objeto));tr.appendChild(b);
+    tr.appendChild(el("td",null,c.area||"—"));
+    tr.appendChild(el("td",null,fmtD(c.termino)));
+    var f=el("td");f.appendChild(pill(c.faixa,c.dias));tr.appendChild(f);
+    tr.appendChild(sitCell(c));tr.appendChild(prorCell(c));
+    tr.appendChild(el("td","num",fmtR(c.valor)));
+    var g=el("td");g.appendChild(el("div",null,c.gestor.join(", ")||"sem gestor"));g.appendChild(el("div","sm",c.fiscal.join(", ")||"sem fiscal técnico"));tr.appendChild(g);
+    tb.appendChild(tr)});
+  t.appendChild(tb);
+  if(!L.length)t.appendChild(el("caption","empty","Nenhum contrato com esses filtros."));
+  $("cCount").textContent=L.length+" contratos"+(L.length>LIM?" (mostrando os "+LIM+" primeiros; use os filtros)":"");
+}
+function renderAtas(){
+  chipMes("a");
+  var q=$("aQ").value.trim().toLowerCase(),fa=$("aAlert").value,at=$("aAtivo").value;
+  var L=D.atas.filter(function(a){
+    if(at==="ativos"&&!a.ativo)return false;if(at==="inativos"&&a.ativo)return false;if(fa&&a.faixa!==fa)return false;if(MESF.a&&(a.fim||"").slice(0,7)!==MESF.a)return false;if($("aUni").value&&a.unidade.indexOf($("aUni").value)<0)return false;if($("aSem").value==="sei"&&(a.sei||!a.ativo))return false;if($("aSem").value==="v90"&&!(a.dias!=null&&a.dias<0&&a.dias>=-90))return false;
+    if(q){var h=(a.numero+" "+a.objeto+" "+a.sei+" "+a.unidade).toLowerCase();if(h.indexOf(q)<0)return false}return true}).sort(cmp(sortA));
+  var t=$("aTable");t.textContent="";
+  head(t,[{k:"numero",l:"Ata"},{k:"objeto",l:"Objeto"},{k:"unidade",l:"Unidade gerenciadora"},{k:"fim",l:"Vigência final"},{k:"dias",l:"Alerta"},{k:"valor",l:"Valor total",num:1}],sortA,renderAtas);
+  var tb=el("tbody");
+  L.slice(0,LIM).forEach(function(a){
+    var tr=el("tr");
+    var x=el("td");linkCell(x,a.url,a.numero);x.appendChild(el("div","sm",a.sei||"sem SEI"));tr.appendChild(x);
+    var o=el("td",null,a.objeto.join("; ")||"—");tr.appendChild(o);
+    var u=el("td",null,a.unidade.join("; ")||"—");u.appendChild(el("div","sm",a.uasg));tr.appendChild(u);
+    tr.appendChild(el("td",null,fmtD(a.fim)));
+    var f=el("td");f.appendChild(pill(a.faixa,a.dias));tr.appendChild(f);
+    tr.appendChild(el("td","num",fmtR(a.valor)));
+    tb.appendChild(tr)});
+  t.appendChild(tb);
+  if(!L.length)t.appendChild(el("caption","empty","Nenhuma ata com esses filtros."));
+  $("aCount").textContent=L.length+" atas. O consumo (% consumido, valor gasto) vem de fórmulas do Notion e não pode ser lido aqui.";
+}
+
+/* ---- pendências ---- */
+function pendRender(box,grupos,nome,extra){
+  box.textContent="";
+  grupos.forEach(function(g){
+    box.appendChild(el("h3",null,g[0]+" · "+g[1].length));
+    if(!g[1].length){box.appendChild(el("div","note","Nada pendente."));return}
+    var ul=el("ul");
+    g[1].slice(0,25).forEach(function(x){var li=el("li");linkCell(li,x.url,nome(x));li.appendChild(document.createTextNode(extra(x)));ul.appendChild(li)});
+    box.appendChild(ul);
+    if(g[1].length>25)box.appendChild(el("div","note","e mais "+(g[1].length-25)+". Use a aba de lista para ver todos."));
+  });
+}
+function pendC(){
+  var C=D.contratos.filter(function(c){return c.ativo});
+  pendRender($("pendC"),[
+    ["Vigentes com término já vencido (encerrar, prorrogar ou corrigir a situação)",C.filter(function(c){return c.dias!=null&&c.dias<0})],
+    ["Vencem em até 30 dias (comunicar a área e acompanhar a providência)",C.filter(function(c){return c.faixa==="crit"})],
+    ["Vigentes sem data de término",C.filter(function(c){return !c.termino})],
+    ["Vigentes sem gestor do contrato",C.filter(function(c){return !c.gestor.length})],
+    ["Vigentes sem fiscal técnico",C.filter(function(c){return !c.fiscal.length})],
+    ["Vigentes sem processo SEI",C.filter(function(c){return !c.sei})],
+    ["Vigentes sem área responsável",C.filter(function(c){return !c.area})],
+    ["Vigentes sem e-mail de contato",C.filter(function(c){return !c.email})]
+  ],function(x){return x.contrato+" · "+(x.empresa||"sem empresa")},function(x){return" · "+(x.area||"sem área")+" · término "+fmtD(x.termino)});
+}
+function pendA(){
+  var A=D.atas.filter(function(a){return a.ativo});
+  pendRender($("pendA"),[
+    ["Vencem em até 60 dias (decidir renovação ou nova licitação)",A.filter(function(a){return a.dias<=60})],
+    ["Vencidas nos últimos 90 dias (confirmar baixa ou nova ata)",D.atas.filter(function(a){return a.dias!=null&&a.dias<0&&a.dias>=-90})],
+    ["Vigentes sem processo SEI",A.filter(function(a){return !a.sei})],
+    ["Vigentes sem unidade gerenciadora",A.filter(function(a){return !a.unidade.length})],
+    ["Vigentes sem link do PNCP",A.filter(function(a){return !a.pncp})],
+    ["Sem data de vigência final",D.atas.filter(function(a){return !a.fim})]
+  ],function(x){return x.numero},function(x){return" · "+(x.objeto.join("; ")||"sem objeto")+" · vigência final "+fmtD(x.fim)});
+}
+
+/* ---- abas de vencidos e vencimentos ---- */
+var MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+function grpTabela(box,titulo,items,cols,rowf,st,rr){
+  box.appendChild(el("h3",null,titulo+" · "+items.length));
+  if(!items.length){box.appendChild(el("div","note","Nenhum item."));return}
+  var w=el("div","tw"),t=el("table");
+  head(t,cols,st,rr);
+  var tb=el("tbody");items.slice().sort(cmp(st)).forEach(function(x){tb.appendChild(rowf(x))});t.appendChild(tb);w.appendChild(t);box.appendChild(w);
+}
+function rowC(c){
+  var r=el("tr");
+  var a=el("td");linkCell(a,c.url,c.contrato||"(sem número)");a.appendChild(el("div","sm",c.sei||"sem SEI"));r.appendChild(a);
+  var b=el("td");b.appendChild(el("div",null,c.empresa||"—"));b.appendChild(el("div","sm",c.objeto));r.appendChild(b);
+  r.appendChild(el("td",null,c.area||"—"));
+  r.appendChild(el("td",null,fmtD(c.termino)));
+  var f=el("td");f.appendChild(pill(c.faixa,c.dias));r.appendChild(f);
+  r.appendChild(sitCell(c));r.appendChild(prorCell(c));
+  r.appendChild(el("td","num",fmtR(c.valor)));
+  var g=el("td");g.appendChild(el("div",null,c.gestor.join(", ")||"sem gestor"));g.appendChild(el("div","sm",c.fiscal.join(", ")||"sem fiscal técnico"));r.appendChild(g);
+  return r;
+}
+function rowA(a){
+  var r=el("tr");
+  var x=el("td");linkCell(x,a.url,a.numero);x.appendChild(el("div","sm",a.sei||"sem SEI"));r.appendChild(x);
+  r.appendChild(el("td",null,a.objeto.join("; ")||"—"));
+  var u=el("td",null,a.unidade.join("; ")||"—");u.appendChild(el("div","sm",a.uasg));r.appendChild(u);
+  r.appendChild(el("td",null,fmtD(a.fim)));
+  var f=el("td");f.appendChild(pill(a.faixa,a.dias));r.appendChild(f);
+  r.appendChild(el("td","num",fmtR(a.valor)));
+  return r;
+}
+var COLS_C=[{k:"contrato",l:"Contrato"},{k:"empresa",l:"Empresa e objeto"},{k:"area",l:"Área"},{k:"termino",l:"Término"},{k:"dias",l:"Prazo"},{k:"situacao",l:"Situação do contrato"},{k:"prorrogavel",l:"Prorrogação"},{k:"valor",l:"Valor",num:1},{k:"gestor",l:"Gestor e fiscal"}];
+var COLS_A=[{k:"numero",l:"Ata"},{k:"objeto",l:"Objeto"},{k:"unidade",l:"Unidade"},{k:"fim",l:"Vigência final"},{k:"dias",l:"Prazo"},{k:"valor",l:"Valor",num:1}];
+function txtC(c){return[c.situacao.join(" "),c.contrato,c.empresa,c.objeto,c.sei,c.area,c.gestor.join(" "),c.fiscal.join(" ")].join(" ").toLowerCase()}
+function txtA(a){return[a.numero,a.objeto.join(" "),a.sei,a.unidade.join(" "),a.uasg].join(" ").toLowerCase()}
+function vencidosPorAno(box,items,dataK,cols,rowf,st,rr){
+  box.textContent="";
+  var g={};items.forEach(function(x){var y=String(x[dataK]).slice(0,4);(g[y]=g[y]||[]).push(x)});
+  var anos=Object.keys(g).sort().reverse();
+  if(!anos.length){box.appendChild(el("div","note","Nenhum item vencido."));return}
+  anos.forEach(function(y){grpTabela(box,y,g[y],cols,rowf,st,rr)});
+}
+function proxMeses(box,items,dataK,cols,rowf,st,rr){
+  box.textContent="";
+  var y0=HOJE.getFullYear(),m0=HOJE.getMonth();
+  for(var i=0;i<4;i++){
+    var d=new Date(y0,m0+i,1),ym=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2);
+    var L=items.filter(function(x){return x[dataK]&&String(x[dataK]).slice(0,7)===ym});
+    grpTabela(box,(i===0?"Este mês · ":"")+MESES[d.getMonth()]+" de "+d.getFullYear(),L,cols,rowf,st,rr);
+  }
+}
+var MESF={c:"",a:""};
+function mesTxt(k){var p=k.split("-");return MESES[+p[1]-1]+" de "+p[0]}
+function chipMes(ent){
+  var c=$(ent+"Mes");c.textContent="";
+  if(!MESF[ent]){c.hidden=true;return}
+  c.hidden=false;c.appendChild(document.createTextNode("Vencimento em "+mesTxt(MESF[ent])));
+  var x=el("button",null,"×");x.type="button";x.setAttribute("aria-label","Remover filtro de mês");
+  x.addEventListener("click",function(){MESF[ent]="";(ent==="c"?renderContratos:renderAtas)()});c.appendChild(x);
+}
+function irLista(ent,o){
+  o=o||{};MESF[ent]=o.mes||"";
+  if(ent==="c"){$("cAlert").value=o.faixa||"";$("cAtivo").value=o.ativo||"ativos";$("cQ").value="";$("cArea").value=o.area||"";$("cTipo").value=$("gTipo").value;$("cPror").value="";$("cSit").value="";$("cSem").value=o.sem||"";renderContratos()}
+  else{$("aAlert").value=o.faixa||"";$("aAtivo").value=o.ativo||"ativos";$("aQ").value="";$("aUni").value=o.area||"";$("aSem").value=o.sem||"";renderAtas()}
+  document.querySelectorAll("#tabs-"+ent+" button").forEach(function(x){x.setAttribute("aria-selected",x.dataset.tab==="lista"?"true":"false")});
+  showPanel();
+  var t=$(ent+"Table");if(t&&t.scrollIntoView)t.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function irMes(ent,k){irLista(ent,{mes:k})}
+var sortVC={k:"termino",dir:-1},sortVA={k:"fim",dir:-1},sortPC={k:"termino",dir:1},sortPA={k:"fim",dir:1};
+function fillSel(id,vals,todas){
+  var e=$(id),cur=e.value;e.textContent="";
+  var o=el("option",null,todas);o.value="";e.appendChild(o);
+  vals.forEach(function(v){var x=el("option",null,v);x.value=v;e.appendChild(x)});
+  e.value=vals.indexOf(cur)>=0?cur:"";
+}
+function uniq(a){var m={};a.forEach(function(v){if(v)m[v]=1});return Object.keys(m).sort(function(x,y){return x.localeCompare(y,"pt-BR")})}
+function anosDe(L,k){return uniq(L.map(function(x){return x[k]?String(x[k]).slice(0,4):""})).reverse()}
+function fillFiltros(){
+  var areas=uniq(D.contratos.map(function(c){return c.area})),unis=uniq([].concat.apply([],D.atas.map(function(a){return a.unidade})));
+  fillSel("cSit",uniq([].concat.apply([],D.contratos.map(function(c){return c.situacao}))),"Todas as situações");
+  ["cArea","cvArea","cpArea"].forEach(function(i){fillSel(i,areas,"Todas as áreas")});
+  ["aUni","avUni","apUni"].forEach(function(i){fillSel(i,unis,"Todas as unidades")});
+  fillSel("cvAno",anosDe(D.contratos.filter(function(c){return c.dias!=null&&c.dias<0}),"termino"),"Todos os anos");
+  fillSel("avAno",anosDe(D.atas.filter(function(a){return a.dias!=null&&a.dias<0}),"fim"),"Todos os anos");
+}
+function renderVencC(){
+  var q=$("cvQ").value.trim().toLowerCase(),at=$("cvAtivo").value,ar=$("cvArea").value,an=$("cvAno").value,tp=$("cvTipo").value;
+  var L=D.contratos.filter(function(c){return c.termino&&c.dias!=null&&c.dias<0&&(at==="todos"||c.ativo)&&(!ar||c.area===ar)&&(!an||c.termino.slice(0,4)===an)&&(!tp||c.tipo===tp)&&(!$("cvPror").value||prorrog(c)[2]===$("cvPror").value)&&(!q||txtC(c).indexOf(q)>=0)});
+  $("cvNote").textContent=L.length+" contratos com prazo vencido"+(at==="todos"?"":", ainda marcados como vigentes no cadastro")+". Agrupados pelo ano do término. Clique no título da coluna para ordenar.";
+  vencidosPorAno($("cvBox"),L,"termino",COLS_C,rowC,sortVC,renderVencC);
+}
+function renderVencA(){
+  var q=$("avQ").value.trim().toLowerCase(),un=$("avUni").value,an=$("avAno").value;
+  var L=D.atas.filter(function(a){return a.fim&&a.dias!=null&&a.dias<0&&(!un||a.unidade.indexOf(un)>=0)&&(!an||a.fim.slice(0,4)===an)&&(!q||txtA(a).indexOf(q)>=0)});
+  $("avNote").textContent=L.length+" atas com vigência encerrada. Agrupadas pelo ano da vigência final. Clique no título da coluna para ordenar.";
+  vencidosPorAno($("avBox"),L,"fim",COLS_A,rowA,sortVA,renderVencA);
+}
+function renderProxC(){
+  var q=$("cpQ").value.trim().toLowerCase(),ar=$("cpArea").value,tp=$("cpTipo").value;
+  proxMeses($("cpBox"),D.contratos.filter(function(c){return c.ativo&&c.dias!=null&&c.dias>=-31&&(!ar||c.area===ar)&&(!tp||c.tipo===tp)&&(!$("cpPror").value||prorrog(c)[2]===$("cpPror").value)&&(!q||txtC(c).indexOf(q)>=0)}),"termino",COLS_C,rowC,sortPC,renderProxC);
+}
+function renderProxA(){
+  var q=$("apQ").value.trim().toLowerCase(),un=$("apUni").value;
+  proxMeses($("apBox"),D.atas.filter(function(a){return a.dias!=null&&a.dias>=-31&&(!un||a.unidade.indexOf(un)>=0)&&(!q||txtA(a).indexOf(q)>=0)}),"fim",COLS_A,rowA,sortPA,renderProxA);
+}
+function renderProx(){renderProxC();renderProxA()}
+function renderAll(){enrichC();enrichA();$("nC").textContent=D.contratos.length||"·";$("nA").textContent=D.atas.length||"·";fillFiltros();geralC();geralA();renderContratos();renderAtas();renderVencC();renderVencA();renderProx();pendC();pendA()}
+
+/* ---- planilha -> Notion ---- */
+function F(h,k,t,al){return{h:h,k:k,t:t,al:al||[]}}
+var CAMPOS_C=[
+  F("Empresa Contratada","empresa","text"),F("Processo SEI","sei","text"),F("Área Responsável","area","text"),
+  F("Situação","situacao","multi",["situacaodocontrato"]),F("Tipo","tipo","sel"),F("Categoria","categoria","multi"),
+  F("Início","inicio","date"),F("Término","termino","date"),
+  F("R$ Atual","valor","num",["valoratualdocontrato"]),F("R$ Inicial","valor_ini","num",["valorinicialdocontrato"]),
+  F("Gestor do Contrato","gestor","multi",["gestor"]),F("Gestor do Contrato (suplente)","gestor_sup","multi"),
+  F("Fiscal Técnico","fiscal","multi"),F("Fiscal Técnico (suplente)","fiscal_sup","sel"),
+  F("Fiscal Administrativo","fiscal_adm","multi"),F("Fiscal Administrativo (suplente)","fiscal_adm_sup","multi"),
+  F("E-mail","email","text"),F("Status Atual","status_atual","text"),F("Link PNCP","pncp","text"),
+  F("Garantia\nVigência","garantia","text"),F("Fundamento p/\nProrrogação","fund","multi",["fundamentopprorrogacao","fundamentoparaprorrogacao"]),
+  F("Processo\ne-Ambiente","eamb","sel",["processoeambiente"]),F("Processo\nFísico","fisico","sel"),
+  F("Código AUDESP","audesp","num"),F("Elemento Econômico","elemento","text"),
+  F("Número do DFD","dfd","text"),F("Número da contratação","ncontr","text"),F("Designação (SEI)","designacao","text"),
+  F("% Aditamento","aditamento","pct"),F("% Supressão","supressao","pct"),F("Prorrogável até","prorrogavel","date"),
+  F("Tempo de Execução","tempo_exec","text"),F("Vigência","vigencia","text")
+];
+for(var _i=1;_i<=10;_i++)CAMPOS_C.push(F("TA "+_i,"ta"+_i,"date"));
+var CAMPOS_A=[
+  F("Objeto","objeto","multi"),F("Unidade gerenciadora da ata","unidade","multi"),F("PNCP","pncp","text"),
+  F("Vigência inicial","inicio","date"),F("Vigência final","fim","date"),F("Informações","info","text"),
+  F("Planilha de Acompanhamento (link)","planilha","text"),F("SEI","sei","text"),F("Número da compra/Ano","compra","text"),
+  F("Tipo UASG","uasg","sel"),F("Valor total","valor","num"),F("Quantidade","quantidade","num")
+];
+function normH(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"")}
+function isoDate(v){
+  if(v==null||v==="")return"";
+  if(v instanceof Date&&!isNaN(v)){var w=new Date(v.getTime()+12*36e5);return w.getFullYear()+"-"+String(w.getMonth()+1).padStart(2,"0")+"-"+String(w.getDate()).padStart(2,"0")}
+  if(typeof v==="number"){var d=new Date(Math.round((v-25569)*864e5));return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0")}
+  var s=String(v).trim(),m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/),out="";
+  if(m){var y=m[3].length===2?"20"+m[3]:m[3];out=y+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0")}
+  else{m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)out=m[1]+"-"+m[2]+"-"+m[3]}
+  return /^0000|-00-|-00$/.test(out)?"":out;
+}
+function numVal(v){
+  if(typeof v==="number")return v;var s=String(v==null?"":v).replace(/[R$\s% ]/g,"");if(!s)return null;
+  if(s.indexOf(",")>=0)s=s.replace(/\./g,"").replace(",",".");var n=Number(s);return isNaN(n)?null:n;
+}
+function listVal(v){return String(v==null?"":v).split(/[;\n]/).map(function(x){return x.trim()}).filter(Boolean)}
+function valFrom(campo,v){
+  if(campo.t==="date")return isoDate(v);if(campo.t==="num")return numVal(v);
+  if(campo.t==="pct"){var n=numVal(v);if(n==null)return null;return typeof v==="string"&&v.indexOf("%")>=0?n/100:n}
+  if(campo.t==="multi")return campo.k==="situacao"?listVal(v).map(function(x){return x.toUpperCase()}):listVal(v);
+  return String(v==null?"":v).trim();
+}
+function same(campo,a,b){
+  if(campo.t==="multi")return JSON.stringify((a||[]).slice().sort())===JSON.stringify((b||[]).slice().sort());
+  if(campo.t==="num"||campo.t==="pct")return (a==null&&b==null)||(a!=null&&b!=null&&Math.abs(a-b)<0.005);
+  return String(a==null?"":a).trim()===String(b==null?"":b).trim();
+}
+function show(campo,v){if(v==null||v===""||(Array.isArray(v)&&!v.length))return"(vazio)";if(campo.t==="date")return fmtD(v);if(campo.t==="pct")return (v*100).toLocaleString("pt-BR",{maximumFractionDigits:2})+"%";if(campo.t==="num")return campo.k==="audesp"||campo.k==="quantidade"?String(v):fmtR(v);return Array.isArray(v)?v.join("; "):String(v)}
+function propsDe(p){
+  var o={};
+  p.mud.forEach(function(m){
+    var h=m.campo.h,v=m.depois;
+    if(m.campo.t==="date"){o["date:"+h+":start"]=v;o["date:"+h+":is_datetime"]=0}
+    else if(m.campo.t==="multi")o[h]=JSON.stringify(v);
+    else o[h]=v;
+  });
+  return o;
+}
+function makeUpdater(cfg){
+  var P=cfg.p, id=function(x){return $(P+"-"+x)};
+  var root=$(P+"-plan");
+  root.innerHTML='<div class="card"><h2>Atualizar '+cfg.titulo+' no Notion com uma planilha</h2>'+
+   '<p class="note">Envie a planilha (.xlsx ou .csv). A primeira linha deve ter os nomes das colunas iguais aos do Notion, e a coluna <b>'+cfg.chave+'</b> identifica cada linha. Nada é gravado antes de você conferir as diferenças e confirmar.</p>'+
+   '<div class="drop"><input type="file" id="'+P+'-file" accept=".xlsx,.xls,.csv" aria-label="Planilha"></div>'+
+   '<div id="'+P+'-mapBox" hidden><h2 style="margin-top:14px">Colunas e abas a usar</h2><div id="'+P+'-cols"></div><button class="btn sec" id="'+P+'-calc" type="button">Calcular diferenças</button></div>'+
+   '<div id="'+P+'-diffBox" hidden><h2 style="margin-top:14px" id="'+P+'-diffTitle">Diferenças</h2><div class="tw"><table id="'+P+'-diffTable"></table></div>'+
+   '<div class="bar" style="margin-top:10px"><button class="btn" id="'+P+'-apply" type="button" disabled>Gravar no Notion</button><span class="status" id="'+P+'-applyStatus" role="status"></span></div><div class="note" id="'+P+'-missing"></div></div></div>';
+  var sheet={recs:[],found:{},ignored:{},sheets:{}}, plano=[];
+  id("file").addEventListener("change",function(ev){
+    var f=ev.target.files&&ev.target.files[0];if(!f)return;
+    if(!window.XLSX){id("applyStatus").textContent="Biblioteca de planilhas não carregou.";return}
+    var rd=new FileReader();
+    rd.onload=function(){
+      try{
+        var wb=XLSX.read(rd.result,{type:"array",cellDates:true});
+        sheet={recs:[],found:{},ignored:{},sheets:{}};
+        wb.SheetNames.forEach(function(sn){
+          var rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{defval:"",raw:true});
+          if(!rows.length)return;
+          var hs=Object.keys(rows[0]);
+          var kh=hs.filter(function(h){return cfg.KEYS.indexOf(normH(h))>=0})[0];
+          if(!kh){sheet.sheets[sn]={n:0,semChave:true};return}
+          var map={};
+          cfg.CAMPOS.forEach(function(c){var h=hs.filter(function(x){var n=normH(x);return n===normH(c.h)||c.al.indexOf(n)>=0})[0];if(h){map[c.k]=h;sheet.found[c.k]=1}});
+          var used={};used[kh]=1;Object.keys(map).forEach(function(k){used[map[k]]=1});
+          hs.forEach(function(h){if(!used[h])sheet.ignored[h]=1});
+          var n=0;
+          rows.forEach(function(r){var key=String(r[kh]).trim();if(!key)return;var v={};Object.keys(map).forEach(function(k){v[k]=r[map[k]]});sheet.recs.push({key:key,sheet:sn,v:v});n++});
+          sheet.sheets[sn]={n:n};
+        });
+        mapear();
+      }catch(e){log("planilha: "+errMsg(e));id("mapBox").hidden=true;status("Não consegui ler a planilha: "+errMsg(e),true)}
+    };
+    rd.readAsArrayBuffer(f);
+  });
+  function mapear(){
+    var box=id("cols");box.textContent="";
+    var sn=Object.keys(sheet.sheets);
+    box.appendChild(el("div","note",sn.map(function(s){return s+": "+(sheet.sheets[s].semChave?"sem coluna "+cfg.chave:sheet.sheets[s].n+" linhas")}).join(" · ")));
+    var rowS=el("div","cols");box.appendChild(el("div","note","Abas a usar:"));
+    sn.filter(function(s){return !sheet.sheets[s].semChave}).forEach(function(s){var lb=el("label");var cb=el("input");cb.type="checkbox";cb.checked=true;cb.dataset.sheet=s;cb.className=P+"-shk";lb.appendChild(cb);lb.appendChild(document.createTextNode(s));rowS.appendChild(lb)});
+    box.appendChild(rowS);
+    var rowC=el("div","cols");box.appendChild(el("div","note","Colunas do Notion encontradas na planilha:"));
+    cfg.CAMPOS.forEach(function(c){if(!sheet.found[c.k])return;var lb=el("label");var cb=el("input");cb.type="checkbox";cb.checked=true;cb.id=P+"-col-"+c.k;lb.appendChild(cb);lb.appendChild(document.createTextNode(c.h.replace("\n"," ")));rowC.appendChild(lb)});
+    box.appendChild(rowC);
+    if(!Object.keys(sheet.found).length)box.appendChild(el("div","note","Nenhuma coluna da planilha corresponde a uma propriedade do Notion."));
+    var ig=Object.keys(sheet.ignored);
+    if(ig.length)box.appendChild(el("div","note","Colunas da planilha sem propriedade correspondente no Notion (ignoradas): "+ig.map(function(x){return x.replace("\n"," ")}).join(", ")+"."));
+    id("calc").disabled=!sheet.recs.length;
+    id("mapBox").hidden=false;id("diffBox").hidden=true;
+  }
+  id("calc").addEventListener("click",function(){
+    var L=cfg.lista();
+    if(!L.length){status("Carregue os dados do Notion antes de comparar.",true);return}
+    var idx={};L.forEach(function(c){var k=String(cfg.keyOf(c)).trim().toLowerCase();(idx[k]=idx[k]||[]).push(c)});
+    var usar=cfg.CAMPOS.filter(function(c){var cb=$(P+"-col-"+c.k);return cb&&cb.checked});
+    var abas={};document.querySelectorAll("."+P+"-shk").forEach(function(cb){if(cb.checked)abas[cb.dataset.sheet]=1});
+    plano=[];var faltam=[],dup=[],vistos={};
+    sheet.recs.forEach(function(r){
+      if(!abas[r.sheet])return;
+      var lk=r.key.toLowerCase();
+      if(vistos[lk]){dup.push(r.key);return}
+      vistos[lk]=1;
+      var m=idx[lk];
+      if(!m){faltam.push(r.key);return}
+      if(m.length>1){dup.push(r.key);return}
+      var c=m[0],mud=[];
+      usar.forEach(function(cp){
+        var novo=valFrom(cp,r.v[cp.k]);
+        if(novo===""||novo==null||(Array.isArray(novo)&&!novo.length))return;
+        if(!same(cp,c[cp.k],novo))mud.push({campo:cp,antes:c[cp.k],depois:novo});
+      });
+      if(mud.length)plano.push({c:c,mud:mud});
+    });
+    var t=id("diffTable");t.textContent="";
+    var th=el("thead"),tr=el("tr");[cfg.chave,"Campo","Hoje no Notion","Na planilha"].forEach(function(x){tr.appendChild(el("th",null,x))});th.appendChild(tr);t.appendChild(th);
+    var tb=el("tbody");
+    plano.forEach(function(p){p.mud.forEach(function(m,i){var r=el("tr");r.appendChild(el("td",null,i===0?cfg.keyOf(p.c):""));r.appendChild(el("td",null,m.campo.h.replace("\n"," ")));r.appendChild(el("td","diffold",show(m.campo,m.antes)));r.appendChild(el("td","diffnew",show(m.campo,m.depois)));tb.appendChild(r)})});
+    t.appendChild(tb);
+    var tot=plano.reduce(function(s,p){return s+p.mud.length},0);
+    id("diffTitle").textContent=plano.length+" registros com mudanças ("+tot+" campos)";
+    id("apply").disabled=!plano.length;
+    id("applyStatus").textContent="";
+    var msg="";
+    if(faltam.length)msg+=faltam.length+" linhas da planilha não existem no Notion e não serão criadas: "+faltam.slice(0,15).join(", ")+(faltam.length>15?"…":"")+". ";
+    if(dup.length)msg+=dup.length+" números repetidos (na planilha ou no Notion) foram ignorados após a primeira ocorrência: "+dup.slice(0,10).join(", ")+(dup.length>10?"…":"")+". ";
+    msg+="Células vazias na planilha não apagam dados no Notion.";
+    id("missing").textContent=msg;
+    id("diffBox").hidden=false;
+  });
+  id("apply").addEventListener("click",async function(){
+    if(!mcp||!plano.length)return;
+    var btn=id("apply");btn.disabled=true;var ok=0,falhas=[];
+    for(var i=0;i<plano.length;i++){
+      id("applyStatus").textContent="Gravando "+(i+1)+" de "+plano.length+"…";
+      try{
+        await mcp.callTool(srv,"notion-update-page",{page_id:plano[i].c.url,command:"update_properties",properties:propsDe(plano[i])});
+        ok++;
+      }catch(e){
+        falhas.push(cfg.keyOf(plano[i].c)+": "+errMsg(e));log("gravar "+cfg.keyOf(plano[i].c)+" "+errMsg(e));
+        if(e&&(e.code==="needs_reauth"||e.code==="approval_required"||e.code==="server_not_connected"))break;
+      }
+    }
+    id("applyStatus").textContent=ok+" gravados"+(falhas.length?", "+falhas.length+" com erro (veja o diagnóstico)":"")+".";
+    if(ok){await carregar()}
+    btn.disabled=false;
+  });
+}
+
+/* ---- ui ---- */
+var ENT="c";
+function showPanel(){
+  var tab=document.querySelector("#tabs-"+ENT+" button[aria-selected=true]").dataset.tab;
+  document.querySelectorAll(".panel").forEach(function(p){p.hidden=p.id!==ENT+"-"+tab});
+  $("tabs-c").hidden=ENT!=="c";$("tabs-a").hidden=ENT!=="a";
+}
+$("ent").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-ent]");if(!b)return;
+  ENT=b.dataset.ent;
+  document.querySelectorAll("#ent button").forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false")});
+  showPanel();
+});
+["tabs-c","tabs-a"].forEach(function(id){$(id).addEventListener("click",function(e){
+  var b=e.target.closest("button[data-tab]");if(!b)return;
+  document.querySelectorAll("#"+id+" button").forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false")});
+  showPanel();
+})});
+["cQ","cAlert","cAtivo","cTipo","cArea","cPror","cSit","cSem"].forEach(function(i){$(i).addEventListener("input",renderContratos)});
+["aQ","aAlert","aAtivo","aUni","aSem"].forEach(function(i){$(i).addEventListener("input",renderAtas)});
+["cvQ","cvAtivo","cvArea","cvAno","cvTipo","cvPror"].forEach(function(i){$(i).addEventListener("input",renderVencC)});
+["avQ","avUni","avAno"].forEach(function(i){$(i).addEventListener("input",renderVencA)});
+["cpQ","cpArea","cpTipo","cpPror"].forEach(function(i){$(i).addEventListener("input",renderProxC)});
+["apQ","apUni"].forEach(function(i){$(i).addEventListener("input",renderProxA)});
+$("gTipo").addEventListener("input",geralC);
+$("reload").addEventListener("click",carregar);
+makeUpdater({p:"c",titulo:"contratos",lista:function(){return D.contratos},keyOf:function(x){return x.contrato},CAMPOS:CAMPOS_C,KEYS:["contrato","contratos","contratao","numerodocontrato","ncontrato","numero"],chave:"Contrato"});
+makeUpdater({p:"a",titulo:"atas",lista:function(){return D.atas},keyOf:function(x){return x.numero},CAMPOS:CAMPOS_A,KEYS:["numero","ata","numerodaata","numeroata","numerodoregistro"],chave:"Número"});
+renderAll();
+carregar();
+})();
+</script>
+</body>
+</html>
