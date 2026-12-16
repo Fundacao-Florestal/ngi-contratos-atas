@@ -99,6 +99,7 @@ body{background:#f3f8f4}
 .wrap .tw{border-radius:22px;border:1px solid #e6eee8;box-shadow:0 2px 10px rgba(30,60,40,.06)}
 .wrap th{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
 .wrap .filters input,.wrap .filters select{border-radius:12px;padding:9px 12px}
+.buscaG input[type=search]{flex:1 1 380px;min-width:260px;font-size:16px;padding:12px 16px;border-radius:14px;border:1.5px solid #bcd5c4}
 .panel[hidden]{display:none}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;box-shadow:0 1px 3px rgba(30,60,40,.06);display:flex;flex-direction:column}
@@ -189,7 +190,7 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--g
 </nav>
 
 <section class="panel" id="c-geral">
-  <div class="filters"><select id="gTipo" aria-label="Despesa ou receita"><option value="">Despesa e receita</option><option value="DESPESA">Somente despesa</option><option value="RECEITA">Somente receita</option></select></div>
+  <div class="filters buscaG"><input type="search" id="gQ" placeholder="Buscar contrato por empresa, objeto, SEI, gestor…" aria-label="Buscar contratos"><select id="gTipo" aria-label="Despesa ou receita"><option value="">Despesa e receita</option><option value="DESPESA">Somente despesa</option><option value="RECEITA">Somente receita</option></select></div>
   <p class="resumo" id="resumoC"></p>
   <div class="tiles" id="tilesC"></div>
   <h2 class="sec">Vencimentos nos próximos 12 meses</h2>
@@ -243,6 +244,7 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--g
 <section class="panel" id="c-plan" hidden></section>
 
 <section class="panel" id="a-geral" hidden>
+  <div class="filters buscaG"><input type="search" id="gQa" placeholder="Buscar ata por objeto, SEI, unidade…" aria-label="Buscar atas"></div>
   <p class="resumo" id="resumoA"></p>
   <div class="tiles" id="tilesA"></div>
   <h2 class="sec">Vencimentos nos próximos 12 meses</h2>
@@ -779,8 +781,8 @@ function ensureOpt(id,v,label){var e=$(id);if(!v)return;if(![].slice.call(e.opti
 function irLista(ent,o){
   o=o||{};MESF[ent]=o.mes||"";
   if(ent==="c")ensureOpt("cArea",o.area,o.area==="__sem__"?"Sem área informada":null);else ensureOpt("aUni",o.area);
-  if(ent==="c"){$("cAlert").value=o.faixa||"";$("cAtivo").value=o.ativo||"ativos";$("cQ").value="";$("cArea").value=o.area||"";$("cTipo").value=$("gTipo").value;$("cPror").value="";$("cSit").value="";$("cSem").value=o.sem||"";renderContratos()}
-  else{$("aAlert").value=o.faixa||"";$("aAtivo").value=o.ativo||"ativos";$("aQ").value="";$("aUni").value=o.area||"";$("aSem").value=o.sem||"";renderAtas()}
+  if(ent==="c"){$("cAlert").value=o.faixa||"";$("cAtivo").value=o.ativo||"ativos";$("cQ").value=o.q||"";$("cArea").value=o.area||"";$("cTipo").value=$("gTipo").value;$("cPror").value="";$("cSit").value="";$("cSem").value=o.sem||"";renderContratos()}
+  else{$("aAlert").value=o.faixa||"";$("aAtivo").value=o.ativo||"ativos";$("aQ").value=o.q||"";$("aUni").value=o.area||"";$("aSem").value=o.sem||"";renderAtas()}
   document.querySelectorAll("#tabs-"+ent+" button").forEach(function(x){x.setAttribute("aria-selected",x.dataset.tab==="lista"?"true":"false")});
   showPanel();
   var t=$(ent+"Table");if(t&&t.scrollIntoView)t.scrollIntoView({behavior:"smooth",block:"start"});
@@ -1026,6 +1028,10 @@ $("ent").addEventListener("click",function(e){
   document.querySelectorAll("#"+id+" button").forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false")});
   showPanel();
 })});
+
+function buscaGlobal(ent,id){var e=$(id);if(!e)return;var go=function(){var v=e.value.trim();if(!v)return;irLista(ent,{q:v,ativo:"todos"});e.value=""};
+e.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();go()}});e.addEventListener("search",go)}
+buscaGlobal("c","gQ");buscaGlobal("a","gQa");
 ["cQ","cAlert","cAtivo","cTipo","cArea","cPror","cSit","cSem"].forEach(function(i){$(i).addEventListener("input",renderContratos)});
 ["aQ","aAlert","aAtivo","aUni","aSem"].forEach(function(i){$(i).addEventListener("input",renderAtas)});
 ["cvQ","cvAtivo","cvArea","cvAno","cvTipo","cvPror"].forEach(function(i){$(i).addEventListener("input",renderVencC)});
