@@ -545,7 +545,8 @@ function sitCell(c){
   return td;
 }
 function prorCell(c){var x=prorrog(c),td=el("td");td.appendChild(el("span","pill p-"+x[0],x[1]));return td}
-function enrichC(){D.contratos.forEach(function(c){c.ativo=ativoC(c);c.dias=days(c.termino);c.faixa=c.ativo?faixa(c.dias):(c.dias==null?"sem":"venc")})}
+function naoRenovar(c){var t=(c.situacao.join(" ")+" "+(c.status_atual||"")).toLowerCase();return /n[ãa]o prorrogar|encerrar na data prevista/.test(t)}
+function enrichC(){D.contratos.forEach(function(c){c.dias=days(c.termino);c.ativo=ativoC(c)&&!(c.dias!=null&&c.dias<0&&naoRenovar(c));c.faixa=c.ativo?faixa(c.dias):(c.dias==null?"sem":"venc")})}
 function enrichA(){D.atas.forEach(function(a){a.dias=days(a.fim);a.ativo=a.dias!=null&&a.dias>=0;a.faixa=faixa(a.dias)})}
 
 /* ---- visão geral ---- */
