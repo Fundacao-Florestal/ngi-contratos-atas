@@ -376,11 +376,15 @@ async function carregar(){
   $("reload").disabled=false;
 }
 
-$("exportar").addEventListener("click",function(){
+$("exportar").addEventListener("click",async function(){
   var strip=function(x){var o={};for(var k in x)if(k!=="ativo"&&k!=="dias"&&k!=="faixa")o[k]=x[k];return o};
   var txt=JSON.stringify({carregadoEm:(D.carregadoEm||new Date()).toISOString(),contratos:D.contratos.map(strip),atas:D.atas.map(strip)});
-  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download="dados.json";
-  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+  try{
+    var dl=await claude.use("downloads");
+    if(!dl){status("Download indisponível nesta visualização.",true);return}
+    await dl.save({filename:"dados.json",data:txt});
+    status("Arquivo dados.json salvo. Envie-o ao Claude para publicar no GitHub.");
+  }catch(e){status("Não foi possível salvar o arquivo ("+errMsg(e)+").",true)}
 });
 /* ---- derivados ---- */
 function prorrog(c){
